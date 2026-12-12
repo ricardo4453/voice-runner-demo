@@ -169,12 +169,14 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
 .wi .sw2{width:30px;height:30px;border-radius:9px;flex:none;border:2px solid rgba(255,255,255,.4)}
 .wi b{display:block;font-size:.9rem}.wi small{color:var(--mut);font-size:.75rem}
 .tagx{font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--gold);color:#3a2600;margin-left:4px;vertical-align:2px}
-#ad .card{width:min(560px,100%);text-align:center;overflow:hidden;padding:0}
-.adbox{position:relative;height:300px;background:linear-gradient(135deg,#ff7a3d,#a77bff,#3fa8ff);background-size:300% 300%;animation:grad 4s ease infinite;display:grid;place-items:center;padding:20px}
+#ad .card{width:min(560px,100%);text-align:center;overflow:auto;padding:0}
+.adbox{position:relative;height:min(300px,46vh);min-height:150px;background:linear-gradient(135deg,#ff7a3d,#a77bff,#3fa8ff);background-size:300% 300%;animation:grad 4s ease infinite;display:grid;place-items:center;padding:20px}
 @keyframes grad{50%{background-position:100% 50%}}
 .adbox h3{font-size:2.2rem;text-shadow:0 4px 0 rgba(0,0,0,.25)}
 .adbox .adtag{position:absolute;left:10px;top:10px;font-size:.7rem;font-weight:800;background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px}
 .adbox .cnt{position:absolute;right:10px;top:10px}
+.adbox .cnt.ready{cursor:pointer;background:#fff;color:#1b1430;padding:.45em 1em;font-size:1rem;animation:pulse 1.2s infinite}
+.adbox.ready{cursor:pointer}
 .adfoot{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;text-align:left}
 .chest{width:120px;height:100px;margin:16px auto;position:relative;cursor:pointer}
 .chest .lid,.chest .box{position:absolute;left:0;right:0;border-radius:12px;background:linear-gradient(180deg,#c47a2c,#8a4e18);border:4px solid #5a3008}

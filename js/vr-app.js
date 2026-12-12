@@ -426,6 +426,8 @@
   const KM = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyF: 'shoot', KeyJ: 'shoot', KeyX: 'shoot', KeyK: 'shoot' };
   addEventListener('keydown', e => {
     if (e.target.matches('input,select,textarea')) return;
+    if ($('#ad').classList.contains('on')) { if (!$('#adSkip').disabled && ['Enter', 'Space', 'Escape'].includes(e.code)) { e.preventDefault(); $('#adSkip').click(); } return; }
+    if ($('#m-result').classList.contains('on') && e.code === 'Enter') { e.preventDefault(); if (!$('#rNext').hidden) $('#rNext').click(); return; }
     if (screen === 'editor') { edKey(e); return; }
     if (screen !== 'game') return;
     if (e.code === 'Escape' || e.code === 'KeyP') { if ($('#m-pause').classList.contains('on')) act('resume'); else pause(); e.preventDefault(); return; }
@@ -452,10 +454,15 @@
   const ADS = [['Your game ad here', 'Real ads come from AdMob in the app'], ['Tired of ads?', 'VIP removes every ad. Forever-ish.'], ['Buy more coins!', 'Says the narrator, who gets a cut'], ['Mega Puzzle Saga 9', 'An ad for a game that does not exist']];
   function showAd(done, reward) {
     const a = pick(ADS); $('#adHead').textContent = reward ? 'Watch to earn 50 coins' : a[0]; $('#adSub').textContent = reward ? 'Rewarded ad (demo)' : a[1];
-    let n = 5; $('#adCnt').textContent = n; $('#adSkip').disabled = true; $('#adSkip').textContent = reward ? 'Collect' : 'Skip';
+    let n = 5; const cnt = $('#adCnt'), box = $('#ad .adbox'), label = reward ? 'Collect ›' : 'Skip ›';
+    cnt.textContent = n; cnt.classList.remove('ready'); box.classList.remove('ready'); cnt.onclick = box.onclick = null;
+    $('#adSkip').disabled = true; $('#adSkip').textContent = reward ? 'Collect' : 'Skip';
     open('ad'); setTimeout(() => say('ad', { force: true }), 300);
-    clearInterval(adT); adT = setInterval(() => { n--; $('#adCnt').textContent = Math.max(0, n); if (n <= 0) { clearInterval(adT); $('#adSkip').disabled = false; } }, 1000);
-    $('#adSkip').onclick = () => { close('ad'); clearInterval(adT); if (reward) addCoins(50, '+50 coins'), sfx('buy'); done && done(); };
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; close('ad'); clearInterval(adT); if (reward) addCoins(50, '+50 coins'), sfx('buy'); done && done(); };
+    const ready = () => { clearInterval(adT); $('#adSkip').disabled = false; cnt.textContent = label; cnt.classList.add('ready'); box.classList.add('ready'); cnt.onclick = box.onclick = e => { e.stopPropagation(); finish(); }; };
+    clearInterval(adT); adT = setInterval(() => { n--; if (n <= 0) ready(); else cnt.textContent = n; }, 1000);
+    $('#adSkip').onclick = finish;
     $('#adVip').onclick = () => { close('ad'); clearInterval(adT); buy('vip', () => done && done()); };
   }
 
