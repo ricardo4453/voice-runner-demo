@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice Runner: play with your voice</title>
-<meta name="description" content="Voice Runner is a 2D platformer you can play hands-free with your voice, or with touch and keyboard. Build your own rooms and share them with friends.">
-<meta name="claude:search" content="Game website for Voice Runner, a voice-controlled 2D platformer prototype. It opens with a live 3D night city where a small character runs and jumps across rooftops, then shows the trailer, features, six worlds with their own weather, the game's menus, the room editor, a leaderboard and FAQ.">
-<meta property="og:title" content="Voice Runner: play with your voice">
-<meta property="og:description" content="A 2D platformer you can play hands-free. Say jump, left, right, move, run or stop.">
-<meta property="og:image" content="world-3.jpg">
+<title>Voice Runner: trust nothing, especially the narrator</title>
+<meta name="description" content="Voice Runner is an extremely hard 2D trap platformer with a sarcastic narrator. Play by voice or touch, shoot monsters, dress up your runner and build rooms for friends.">
+<meta name="claude:search" content="Game website for Voice Runner, a hard 2D trap platformer with a sarcastic narrator and voice control. It opens with a live 3D night city, then shows the trailer, features, traps, five regions, the game screens, how voice control works, the Room Creator, a leaderboard and FAQ.">
+<meta property="og:title" content="Voice Runner: trust nothing, especially the narrator">
+<meta property="og:description" content="100 trap rooms, a narrator who lies, voice control, monsters, guns and a Room Creator.">
+<meta property="og:image" content="v2-title.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -100,7 +100,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="8" width="16" height="18" rx="5" fill="#f6ecd8"/><path d="M5 15a10 10 0 0 1 20 0" fill="none" stroke="#e0643c" stroke-width="3"/><rect x="3" y="13" width="5" height="8" rx="2" fill="#e0643c"/><rect x="22" y="13" width="5" height="8" rx="2" fill="#e0643c"/><circle cx="18" cy="15" r="3.4" fill="#160f24"/></svg>Voice Runner</a>
-  <nav class="links" aria-label="Sections"><a href="#trailer">Trailer</a><a href="#tutorial">Tutorial</a><a href="#features">Features</a><a href="#worlds">Worlds</a><a href="#create">Create</a><a href="#leaderboard">Leaderboard</a><a href="#faq">FAQ</a></nav>
+  <nav class="links" aria-label="Sections"><a href="#trailer">Trailer</a><a href="#tutorial">Tutorial</a><a href="#features">Features</a><a href="#traps">Traps</a><a href="#worlds">Regions</a><a href="#create">Create</a><a href="#leaderboard">Leaderboard</a><a href="#faq">FAQ</a></nav>
   <a class="btn pri" href="play.html" style="min-height:42px;padding:8px 18px">Play free</a>
 </div></header>
 
@@ -108,79 +108,93 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <canvas id="hero3d" aria-hidden="true"></canvas>
   <div class="say" id="say">"jump"</div>
   <div class="wrap"><div class="hero-copy">
-    <h1>Run, jump and play with <span>your voice.</span></h1>
-    <p class="lead">A bright platformer you can play completely hands-free, or with touch and keyboard. Dodge saws, leap across rooftops and reach the door.</p>
-    <div class="chips" aria-label="Voice commands"><span>jump</span><span>left</span><span>right</span><span>move</span><span>run</span><span>stop</span></div>
+    <h1>Trust nothing. <span>Especially the narrator.</span></h1>
+    <p class="lead">An extremely hard trap platformer. Floors collapse, spikes hide, the door runs away and a friendly-but-evil narrator laughs at every death. Play by voice or touch, and shoot the monsters.</p>
+    <div class="chips" aria-label="Voice commands"><span>jump</span><span>move left</span><span>move right</span><span>stop</span><span>go</span><span>restart</span></div>
     <div class="row"><a class="btn pri" href="play.html">Play in your browser</a><a class="btn sec" href="#trailer">Watch the trailer</a></div>
-    <small>Prototype build. Voice works in Chrome and Edge. Mobile apps for iOS and Android are planned.</small>
+    <small>Browser demo of the game design: 15 playable rooms of 100. Voice works in Chrome and Edge. The real game is a custom C++ engine for iOS and Android.</small>
   </div></div>
 </section>
 
 <section id="trailer"><div class="wrap split">
-  <div class="video reveal"><video src="voice-runner-demo.mp4" poster="world-1.jpg" controls playsinline preload="metadata" aria-label="Gameplay trailer"></video></div>
+  <div class="video reveal"><video src="trailer-v2.mp4" poster="v2-title.jpg" controls playsinline preload="metadata" aria-label="Gameplay trailer: the AI plays rooms in all five regions"></video></div>
   <div class="reveal">
-    <h2>Made for every player</h2>
-    <p class="sub" style="margin-bottom:22px">Voice Runner was designed so people who find touch controls hard can still play, and have fun doing it.</p>
+    <h2>Hard, unfair and funny</h2>
+    <p class="sub" style="margin-bottom:22px">Every room hides a trick. The narrator promises it is safe, then laughs when it is not. In the trailer the built-in AI plays rooms from all five regions.</p>
     <ul class="ticks">
-      <li>Six short voice commands, with extra words for different accents</li>
-      <li>A slower, fairer game speed when you play by voice</li>
-      <li>A narrator with subtitles that never triggers your mic</li>
-      <li>High contrast, large buttons and reduced motion settings</li>
+      <li>Narrator lines with five voice moods: sweet, excited, mocking, evil and laughing</li>
+      <li>Control by voice: jump, move left, move right, stop, go, restart</li>
+      <li>The mic ignores the narrator while it speaks</li>
+      <li>Easy, Normal, Hard and Extreme difficulty</li>
     </ul>
   </div>
 </div></section>
 
 <section id="tutorial" class="alt"><div class="wrap">
-  <h2 class="reveal">Full tutorial: every feature, step by step</h2>
-  <p class="sub reveal">A 7-minute narrated walkthrough in 16 chapters: menus, worlds and stars, voice control, pause and settings, high contrast, the six worlds, the room editor, sharing, the shop, downloadable rooms and awards.</p>
+  <h2 class="reveal">Tutorial of the first demo build</h2>
+  <p class="sub reveal">A 7-minute narrated walkthrough of the first build, which is still playable as the <a href="play-classic.html">classic demo</a>. The new build above replaces its city worlds with five regions, traps, monsters, guns, outfits and a sarcastic narrator.</p>
   <div class="video reveal" style="max-width:1000px"><video src="tutorial.mp4" poster="tutorial-poster.jpg" controls playsinline preload="metadata" aria-label="Narrated demo tutorial with captions"></video></div>
 </div></section>
 
 <section id="features"><div class="wrap">
-  <h2 class="reveal">Everything in one small game</h2>
-  <p class="sub reveal">Every feature below works in the browser prototype today.</p>
+  <h2 class="reveal">Everything in one hard little game</h2>
+  <p class="sub reveal">Every feature below works in the browser demo. Purchases are simulated and free.</p>
   <div class="feat">
-    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7" fill="#e0643c"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M16 43h16" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round"/></svg><h3>Voice control</h3><p>Say jump, left, right, move, run or stop. Menus answer to voice too.</p></div>
-    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="10" r="5" fill="#f2b33d"/><path d="M10 18h28M24 18v12l-8 13M24 30l8 13" fill="none" stroke="#f6ecd8" stroke-width="3.5" stroke-linecap="round"/></svg><h3>Accessible by design</h3><p>Adjustable speed, subtitles, high contrast and big touch controls.</p></div>
-    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="6" fill="none" stroke="#f6ecd8" stroke-width="3"/><rect x="11" y="27" width="10" height="10" fill="#e0643c"/><rect x="21" y="19" width="10" height="18" fill="#e0643c"/><path d="M33 13l4 4-9 9h-4v-4z" fill="#f2b33d"/></svg><h3>Room editor</h3><p>Paint walls, spikes, saws, springs and coins, then test your room instantly.</p></div>
-    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="22" rx="4" fill="#e0643c"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#f6ecd8" stroke-width="3.5"/><circle cx="24" cy="32" r="3" fill="#f6ecd8"/></svg><h3>Private rooms</h3><p>Keep rooms private and invite friends with a code.</p></div>
-    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h36v22H22l-9 8v-8H6z" fill="#e0643c"/><path d="M13 19h22M13 25h14" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round"/></svg><h3>Talking narrator</h3><p>Reacts to coins, close calls and wins, with lines you can change without code.</p></div>
-    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 36l10-14 8 9 6-7 8 12z" fill="#e0643c"/><circle cx="34" cy="14" r="5" fill="#f2b33d"/><path d="M4 40h40" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round"/></svg><h3>New rooms, no update</h3><p>Rooms are small data files, so new levels can arrive without a new app version.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h36v22H22l-9 8v-8H6z" fill="#e0643c"/><circle cx="17" cy="20" r="3" fill="#f6ecd8"/><circle cx="31" cy="20" r="3" fill="#f6ecd8"/><path d="M17 27q7 4 14 0" stroke="#f6ecd8" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h3>Friendly-but-evil narrator</h3><p>A floating face that talks, mocks and laughs. It reacts to gaps, hidden traps, deaths, streaks, kills, wins and a moving door.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7" fill="#e0643c"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M16 43h16" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round"/></svg><h3>Standard or Voice</h3><p>Settings, Controls: pick Standard (touch and keys) or Voice. Say jump, move left, move right, stop, go, restart or shoot.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40h40" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round"/><path d="M10 40l5-12 5 12M22 40l5-12 5 12" fill="#e0643c"/><rect x="30" y="8" width="12" height="12" fill="#f2b33d"/><path d="M33 20v6M39 20v6" stroke="#f2b33d" stroke-width="3"/></svg><h3>Unpredictable traps</h3><p>Collapsing floors, hidden spikes, fake floors, crushers, guillotines, fire jets, icicles, rising walls, rising lava and a door that moves.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="20" width="22" height="9" rx="2" fill="#e0643c"/><rect x="10" y="28" width="6" height="10" rx="2" fill="#e0643c"/><path d="M28 24h14" stroke="#f2b33d" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="12" r="5" fill="#f6ecd8"/></svg><h3>Monsters and guns</h3><p>Slimes, walkers, diving birds, bats, ghosts and jumping fish. Shoot them with a blaster, spread gun or laser, with auto-aim.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6l-11 7 5 8 3-2v23h20V19l3 2 5-8-11-7c-1 3-4 5-7 5s-6-2-7-5z" fill="#e0643c"/></svg><h3>Outfits and gear</h3><p>Seven outfits in a 3D turntable wardrobe, plus weapons, boots that change your jump, a coin magnet and a bubble shield.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="6" fill="none" stroke="#f6ecd8" stroke-width="3"/><rect x="11" y="27" width="10" height="10" fill="#e0643c"/><rect x="21" y="19" width="10" height="18" fill="#e0643c"/><path d="M33 13l4 4-9 9h-4v-4z" fill="#f2b33d"/></svg><h3>Room Creator</h3><p>Drag to paint 30 tools, rotate spikes, set trap speed, trigger distance and delay, add door moves, then test and publish.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 16l9 8 9-14 9 14 9-8-4 22H10z" fill="#f2b33d"/></svg><h3>VIP, Creator Key and ads</h3><p>Ads show only after a finished room. VIP removes them. The monthly Creator Key unlocks publishing; when it expires, its rooms lock.</p></div>
+    <div class="reveal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 36l10-14 8 9 6-7 8 12z" fill="#e0643c"/><circle cx="34" cy="14" r="5" fill="#f2b33d"/><path d="M4 40h40" stroke="#f6ecd8" stroke-width="3" stroke-linecap="round"/></svg><h3>100 rooms, 5 regions</h3><p>A map of 100 rooms in five regions. 15 hand-made rooms are playable in this demo, each checked by the built-in AI.</p></div>
   </div>
 </div></section>
 
-<section id="worlds" class="alt"><div class="wrap">
-  <h2 class="reveal">Six worlds, one city</h2>
-  <p class="sub reveal">Every world has its own skyline, buildings and weather, from snowy rooftops to a neon district and smoking factories.</p>
+<section id="traps" class="alt"><div class="wrap">
+  <h2 class="reveal">Traps that lie to you</h2>
+  <p class="sub reveal">Trap timing and speed change with difficulty, and every trap can be tuned in the Room Creator.</p>
   <div class="worlds">
-    <div class="world reveal"><img src="world-1.jpg" alt="Sunny downtown rooftops with stairs and spikes" loading="lazy"><div><h3>1. Downtown</h3><p>Sun rays, birds and a plane overhead. Learn to run, jump and bounce.</p></div></div>
-    <div class="world reveal"><img src="world-2.jpg" alt="Harbor at sunset with sailboats and moving saws" loading="lazy"><div><h3>2. Harbor sunset</h3><p>Shimmering water, sailboats and saws on rails.</p></div></div>
-    <div class="world reveal"><img src="world-3.jpg" alt="Rainy night city with lit windows" loading="lazy"><div><h3>3. Rainy night</h3><p>Rain, lightning and thunder over a lit skyline.</p></div></div>
-    <div class="world reveal"><img src="world-4.jpg" alt="Winter city with snow on every roof" loading="lazy"><div><h3>4. Winter city</h3><p>Falling snow and snow-capped roofs and platforms.</p></div></div>
-    <div class="world reveal"><img src="world-5.jpg" alt="Neon district with glowing signs and searchlights" loading="lazy"><div><h3>5. Neon district</h3><p>Flickering neon signs, searchlights and pink fog.</p></div></div>
-    <div class="world reveal"><img src="world-6.jpg" alt="Industrial skyline with smoking chimneys and cranes" loading="lazy"><div><h3>6. Smoke works</h3><p>Chimney smoke, cranes and rusty factory roofs.</p></div></div>
-    <div class="world reveal"><img src="world-7.jpg" alt="Blossom bonus world with lanterns and pink trees" loading="lazy"><div><h3>Bonus: Blossom</h3><p>Downloaded in-game: falling petals and lantern strings.</p></div></div>
+    <div class="world reveal"><img src="v2-crushers.jpg" alt="Crushers slamming down in the volcano with a swinging guillotine" loading="lazy"><div><h3>Crushers and guillotines</h3><p>Crushers shake, then slam down. Guillotine blades swing low across the path.</p></div></div>
+    <div class="world reveal"><img src="v2-fire.jpg" alt="Fire jets and lava pits with jumping lava blobs" loading="lazy"><div><h3>Fire jets and lava</h3><p>Fire bursts on a timer after a short warning. Lava blobs jump out of the pits.</p></div></div>
+    <div class="world reveal"><img src="v2-final.jpg" alt="The final exam room with a ghost, bats and hidden spikes" loading="lazy"><div><h3>Hidden and fake</h3><p>Hidden spikes, fake floors, invisible blocks and a door that runs away when you get close.</p></div></div>
+    <div class="world reveal"><img src="v2-death.jpg" alt="The narrator laughing after the runner falls into lava" loading="lazy"><div><h3>Every death has a comment</h3><p>Each cause has its own effect: splash, sizzle, flatten, sliced in half or a ghost floating away.</p></div></div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h2 class="reveal">A real game, not a web page</h2>
-  <p class="sub reveal">Loading screen, title menu, world map, room select with stars, pause menu and results, all with motion, sound and voice navigation.</p>
-  <div class="worlds">
-    <div class="world reveal"><img src="screen-title.jpg" alt="Title menu with Play, Worlds, Create, Rooms, Shop, Awards and Settings" loading="lazy"><div><h3>Title menu</h3><p>The game plays itself behind the menu.</p></div></div>
-    <div class="world reveal"><img src="screen-worlds.jpg" alt="World map with cards, stars and locks" loading="lazy"><div><h3>World map</h3><p>The background changes as you browse worlds.</p></div></div>
-    <div class="world reveal"><img src="screen-result.jpg" alt="Room results with stars, time, coins and deaths" loading="lazy"><div><h3>Results and stars</h3><p>One star to clear, one for every coin, one for no deaths.</p></div></div>
+<section id="worlds"><div class="wrap">
+  <h2 class="reveal">Five regions, 100 rooms</h2>
+  <p class="sub reveal">Each region has its own parallax background, weather, music, monsters and tiles.</p>
+  <div class="worlds" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="world reveal"><img src="region-1.jpg" alt="Green Valley river room with logs and jumping fish" loading="lazy"><div><h3>1. Green Valley</h3><p>Rivers with drifting logs, jumping fish, birds, falling leaves and sun rays.</p></div></div>
+    <div class="world reveal"><img src="region-2.jpg" alt="Desert Ruins with three guillotine blades and pyramids" loading="lazy"><div><h3>2. Desert Ruins</h3><p>Pyramids, blowing sand, heat shimmer, vultures and pyramid blades.</p></div></div>
+    <div class="world reveal"><img src="region-3.jpg" alt="Frozen Peaks with icicles under an ice ceiling" loading="lazy"><div><h3>3. Frozen Peaks</h3><p>Aurora, snow, thin ice that vanishes and icicles that drop when you pass.</p></div></div>
+    <div class="world reveal"><img src="region-4.jpg" alt="Volcano Core with lava rising under stone steps" loading="lazy"><div><h3>4. Volcano Core</h3><p>An erupting volcano, embers, fire jets and lava that keeps rising.</p></div></div>
+    <div class="world reveal"><img src="region-5.jpg" alt="Haunted Castle with a ghost and a skeleton under the moon" loading="lazy"><div><h3>5. Haunted Castle</h3><p>Moonlight, fog, lightning, bats, ghosts that fly through walls and a room that moves.</p></div></div>
   </div>
 </div></section>
 
 <section class="alt"><div class="wrap">
+  <h2 class="reveal">A real game, not a web page</h2>
+  <p class="sub reveal">Loading, daily reward, title, level map, wardrobe, store, settings, pause, ads and results, all with motion and sound.</p>
+  <div class="worlds">
+    <div class="world reveal"><img src="v2-title.jpg" alt="Title screen with the narrator greeting the player" loading="lazy"><div><h3>Title</h3><p>The narrator greets you. Behind it, the region scene is live.</p></div></div>
+    <div class="world reveal"><img src="v2-map-volcano.jpg" alt="Level map with region tabs and 20 room slots" loading="lazy"><div><h3>Level map</h3><p>Five region tabs with 20 rooms each, stars and best times.</p></div></div>
+    <div class="world reveal"><img src="v2-ward.jpg" alt="3D wardrobe with a knight outfit, spread gun and shield" loading="lazy"><div><h3>3D wardrobe</h3><p>Turn your runner, try outfits and gear, buy with coins.</p></div></div>
+    <div class="world reveal"><img src="v2-store.jpg" alt="Store with VIP, Creator Key, coin pack and rewarded ad" loading="lazy"><div><h3>Store</h3><p>VIP, the monthly Creator Key with an expiry test, coins and a rewarded ad.</p></div></div>
+    <div class="world reveal"><img src="v2-voice.jpg" alt="Voice mode with command chips and the heard word" loading="lazy"><div><h3>Voice mode</h3><p>Each heard command shows on screen. Tap the chips to try it without a mic.</p></div></div>
+    <div class="world reveal"><img src="v2-result.jpg" alt="Results with stars, time, deaths and coins" loading="lazy"><div><h3>Results</h3><p>Stars, time, deaths and coins. One more mocking line from the narrator.</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
   <h2 class="reveal">How voice control works</h2>
   <p class="sub reveal">Short commands keep it fast. The game is also forgiving: a jump said a moment early still counts.</p>
   <div class="steps">
     <div class="reveal"><b>1</b><h3>You speak</h3><p>Say a command like "jump". No button to hold.</p></div>
     <div class="reveal"><b>2</b><h3>It is recognised</h3><p>The game listens only for its short list of words, which keeps it quick and accurate.</p></div>
     <div class="reveal"><b>3</b><h3>Your runner moves</h3><p>The command shows in a bubble so you always know what was heard.</p></div>
-    <div class="reveal"><b>4</b><h3>Game sound stays out</h3><p>While the narrator talks, the mic ignores the game's own audio.</p></div>
+    <div class="reveal"><b>4</b><h3>The narrator stays out</h3><p>While the narrator talks, the mic ignores what it hears, so its lines never move your runner.</p></div>
   </div>
   <div class="lat reveal" aria-label="Target response times">
     <p style="margin:0 0 4px;color:var(--mute)">Target response times for the mobile build</p>
@@ -190,51 +204,52 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
 </div></section>
 
-<section id="create"><div class="wrap split">
+<section id="create" class="alt"><div class="wrap split">
   <div class="reveal">
     <h2>Build rooms. Share them with friends.</h2>
-    <p class="sub" style="margin-bottom:22px">The same editor the studio uses to build official levels is open to players with the Creator subscription.</p>
+    <p class="sub" style="margin-bottom:22px">An easy but powerful editor: anyone can build and test. Publishing and invites need the monthly Creator Key.</p>
     <ul class="ticks">
-      <li>Click and drag to paint, then test play in one tap</li>
-      <li>Save rooms as private and share an invite code</li>
-      <li>Every room is checked before it can be shared</li>
-      <li>Players can report rooms for review</li>
+      <li>Drag to paint ground, traps, platforms, monsters, coins, start and door</li>
+      <li>Rotate spikes and set each trap's speed, trigger distance and delay</li>
+      <li>You must clear your own room in Test before it can be published</li>
+      <li>Invite friends with a code. If the Creator Key expires, the room locks</li>
     </ul>
-    <p style="margin-top:26px"><a class="btn pri" href="play.html">Open the editor</a></p>
+    <p style="margin-top:26px"><a class="btn pri" href="play.html">Open the Room Creator</a></p>
   </div>
-  <div class="shot reveal"><img src="editor.jpg" alt="The room editor with a tile palette and a test room" loading="lazy"></div>
+  <div class="shot reveal"><img src="v2-editor.jpg" alt="The Room Creator editing a guillotine in the Final Exam room" loading="lazy"></div>
 </div></section>
 
-<section id="leaderboard" class="alt"><div class="wrap split">
+<section id="leaderboard"><div class="wrap split">
   <div class="reveal">
     <h2>Race the clock</h2>
     <p class="sub">Every room tracks your best time. Beat your friends, collect every coin and unlock achievements along the way.</p>
     <a class="btn sec" href="play.html">Set a time</a>
   </div>
   <div class="reveal" style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px">
-    <table><thead><tr><th>#</th><th>Player</th><th>Room 1-1</th></tr></thead><tbody id="lb"></tbody></table>
+    <table><thead><tr><th>#</th><th>Player</th><th>Room 1</th></tr></thead><tbody id="lb"></tbody></table>
     <p style="margin:12px 0 0;color:var(--mute);font-size:14px">Names are sample data. Your own best time appears here after you play in this browser.</p>
   </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
   <div class="cta reveal" style="margin-bottom:70px">
-    <div><h2>Ready to run?</h2><p>Play the prototype right now in Chrome or Edge. Turn voice on and say "move".</p></div>
+    <div><h2>Ready to be lied to?</h2><p>Play the demo now in Chrome or Edge. Turn sound on. Do not trust the narrator.</p></div>
     <a class="btn" href="play.html">Play free</a>
   </div>
   <h2 class="reveal">Questions</h2>
   <div class="reveal" style="max-width:820px;margin-top:20px">
-    <details><summary>Do I need a microphone?</summary><p>No. Voice is optional. You can play with the keyboard (arrows, space, shift) or the touch buttons.</p></details>
+    <details><summary>Do I need a microphone?</summary><p>No. Voice is optional. Play with the keyboard (arrows or A/D to move, Space to jump, F to shoot, R to restart) or the touch buttons. In Voice mode you can tap the command chips instead of speaking.</p></details>
     <details><summary>Which browsers support voice?</summary><p>Chrome and Edge on desktop and Android. In this browser prototype, speech is recognised by the browser's speech service, so it needs internet. The planned mobile apps recognise speech on the phone and work offline.</p></details>
-    <details><summary>Does it understand my accent?</summary><p>You can pick your English accent in Settings and add your own extra words for each command, for example "hop" for jump.</p></details>
-    <details><summary>Will the game's sounds trigger commands?</summary><p>No. While the narrator speaks, the mic ignores what it hears. There is also a noise gate and a mic calibration step.</p></details>
-    <details><summary>Can I make my own levels?</summary><p>Yes. Open the room editor, build a room and test it. Players unlock saving and sharing with the Creator subscription. In this demo, purchases are simulated and free.</p></details>
-    <details><summary>How many levels are there?</summary><p>This demo has 6 worlds with 3 rooms each, plus a 2-room bonus world you can download in the game. The full game plans 10 rooms per world.</p></details>
+    <details><summary>How hard is it?</summary><p>Very. Pick Easy to slow traps down and mark hidden traps with a warning, or Extreme for faster traps and monsters. The built-in AI proves every room can be cleared on every difficulty: tap "Watch the AI play".</p></details>
+    <details><summary>Will the narrator trigger commands?</summary><p>No. While the narrator speaks, the mic ignores what it hears. The mic badge in the game shows when it is listening.</p></details>
+    <details><summary>Can I make my own levels?</summary><p>Yes. Open the Room Creator, build a room and test it. Publishing and invite codes need the monthly Creator Key. In this demo, purchases are simulated and free, and the Store has a button to simulate the key expiring.</p></details>
+    <details><summary>How many levels are there?</summary><p>The full game has 100 rooms in five regions. This demo has 15 hand-made rooms, three per region. The other slots show on the map as locked.</p></details>
+    <details><summary>Are there ads?</summary><p>Only after a finished room, never during play. VIP removes them. In the app they come from AdMob; here they are simple demo cards.</p></details>
     <details><summary>Is my progress saved?</summary><p>Yes, progress saves automatically in your browser after every room.</p></details>
   </div>
 </div></section>
 
-<footer><div class="wrap"><span>Voice Runner prototype</span><span><a href="play.html">Play</a> · <a href="#trailer">Trailer</a> · <a href="#faq">FAQ</a></span></div></footer>
+<footer><div class="wrap"><span>Voice Runner demo</span><span><a href="play.html">Play</a> · <a href="#trailer">Trailer</a> · <a href="#faq">FAQ</a></span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -245,7 +260,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 /* leaderboard: sample names plus this browser's best time */
 const rows=[['Mira',6.8],['Jonas',7.4],['Aisha',8.1],['Theo',9.3],['Lena',10.2]];
-try{const s=JSON.parse(localStorage.getItem('vrdemo-v1'));if(s&&s.best&&s.best['1-1'])rows.push(['You',+s.best['1-1']])}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('vr2-save'));if(s&&s.best&&s.best[1])rows.push(['You',+s.best[1].time])}catch(e){}
 rows.sort((a,b)=>a[1]-b[1]);
 const lb=document.getElementById('lb');
 for(const [i,r] of rows.entries()){const tr=document.createElement('tr');if(r[0]==='You')tr.className='you';for(const v of [i+1,r[0],r[1].toFixed(1)+' s']){const td=document.createElement('td');td.textContent=v;tr.append(td)}lb.append(tr)}
