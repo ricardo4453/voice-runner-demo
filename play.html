@@ -176,6 +176,7 @@ tr.you td{color:#ffd76e;font-weight:700}
 #toast.on{transform:translate(-50%,0);visibility:visible}
 #rotate{position:fixed;inset:0;z-index:50;background:#0b0714f2;display:none;place-items:center;text-align:center;padding:24px;font-size:18px}
 #rotate.on{display:grid}
+[hidden]{display:none!important}
 .reduce *,.reduce *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -934,7 +935,7 @@ let tipI=0;const tipT=setInterval(()=>{$('#tip').textContent=TIPS[tipI++%TIPS.le
  G.attract=true;G.attractK=0;setBot(true);attractNext();G.running=true;
  $('#tapStart').hidden=false;$('#tapStart').focus()})();
 $('#tapStart').onclick=()=>{clearInterval(tipT);audio();if(AC&&AC.state==='suspended')AC.resume();music(true);go('title')};
-window.__G=G;window.__go=go;window.__setBot=setBot;window.__startClip=startClip;window.__play=id=>startPlay(findRoom(id).r);window.__openWorld=openWorld;window.__modal=modal;window.__S=()=>S;window.__ed=ed;window.__drawEd=drawEd;
+window.__G=G;window.__go=go;window.__setBot=setBot;window.__startClip=startClip;window.__play=id=>startPlay(findRoom(id).r);window.__openWorld=openWorld;window.__modal=modal;window.__S=()=>S;window.__ed=ed;window.__drawEd=drawEd;window.__encode=encode;
 requestAnimationFrame(loop);
 }
 </script>
