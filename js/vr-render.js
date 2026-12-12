@@ -233,6 +233,7 @@
     this.fluids(g, st, R, 'back');
     g.drawImage(this.tiles, 0, 0);
     this.door(g, st);
+    if (ctx.marks) for (const m of ctx.marks) { g.save(); g.translate(m.x, m.y - 10); g.rotate(Math.PI / 4); g.fillStyle = 'rgba(125,255,138,.85)'; g.fillRect(-5, -5, 10, 10); g.strokeStyle = '#1d5a33'; g.lineWidth = 1.5; g.strokeRect(-5, -5, 10, 10); g.restore(); }
     for (const e of st.ents) this.ent(g, e, st, R);
     if (!st.dead) this.player(g, P, st, ctx);
     for (const b of this.beams) { b.life -= dt; g.globalAlpha = Math.max(0, b.life / 0.18); g.strokeStyle = '#ff4fd8'; g.lineWidth = 8; g.beginPath(); g.moveTo(b.x0, b.y); g.lineTo(b.x1, b.y); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
@@ -474,6 +475,7 @@
   V.thumb = function (level, w, h) {
     const prep = V.prepare(level), c = mk(SW, SH), g = c.getContext('2d'), bg = bgFor(level.region);
     g.drawImage(bg.sky, 0, 0); bg.layers.forEach(l => g.drawImage(l, -80, 0)); g.drawImage(tileLayer(prep.G, level.region), 0, 0);
+    try { const r = new V.Renderer(c), st = structuredClone(prep.init), RG = V.REGIONS[level.region]; r.ri = level.region; r.prep = prep; r.time = 1; r.fluids(g, st, RG, 'back'); r.fluids(g, st, RG, 'front'); r.door(g, st); for (const e of st.ents) r.ent(g, e, st, RG); } catch (e) { }
     const out = mk(w, h); out.getContext('2d').drawImage(c, 0, 0, w, h); return out;
   };
   V.bgFor = bgFor;

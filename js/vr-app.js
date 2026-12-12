@@ -12,7 +12,7 @@
   // ---------- save ----------
   const KEY = 'vr2-save';
   const DEF = { coins: 150, vip: false, creator: null, owned: ['classic', 'blaster', 'normal', 'none'], look: 'classic', gear: { weapon: 'blaster', boots: 'normal', charm: 'none' },
-    best: {}, daily: { last: '', streak: 0 }, myRooms: [], published: [], stats: { deaths: 0, kills: 0, clears: 0 },
+    best: {}, pct: {}, world: { likes: {}, cleared: {}, endlessBest: 0 }, daily: { last: '', streak: 0 }, myRooms: [], published: [], stats: { deaths: 0, kills: 0, clears: 0 },
     set: { control: 'standard', narrator: true, subs: true, sarcasm: 'evil', voiceURI: '', nvol: 1, music: 0.5, sfx: 0.8, diff: 'normal', aim: true, shake: true, touch: TOUCH } };
   let S;
   try { S = Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}')); S.set = Object.assign(structuredClone(DEF.set), S.set); S.gear = Object.assign(structuredClone(DEF.gear), S.gear); } catch (e) { S = structuredClone(DEF); }
@@ -265,7 +265,7 @@
   $('#tPlay').onclick = () => { sfx('click'); toMap(); };
   $('#tWatch').onclick = () => { sfx('click'); G.watch = true; play(V.LEVELS[0].id, { bot: true }); };
   $('#tCreate').onclick = () => { sfx('click'); openEditor(); };
-  $('#tJoin').onclick = () => { open('rooms'); };
+  $('#tJoin').onclick = () => { open('world'); };
   $('#tDaily').onclick = () => open('daily');
   document.addEventListener('click', e => {
     const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return; }
@@ -312,16 +312,19 @@
   function play(id, opt) {
     opt = opt || {};
     const L = typeof id === 'object' ? id : V.levelById(id); if (!L) return;
+    G.world = opt.world || null; if (!opt.keepEndless) G.endless = null; G.practice = false; G.psnaps = []; G.psT = 0; G.tryPct = 0; G.runOver = false;
     G.token = (G.token || 0) + 1; G.level = L; G.custom = !!opt.custom; G.ret = opt.ret || null; G.prep = V.prepare(L); G.deaths = 0; G.time = 0; G.over = false; G.paused = false; G.idle = 0; G.kills = 0; G.cp = null;
     R.setLevel(G.prep, L.region); setBgRegion(L.region);
     G.bot = opt.bot ? new V.Bot() : null; if (!opt.bot) G.watch = false;
     respawn(); go('game'); fitStage();
-    $('#gName').textContent = (G.custom ? 'Custom: ' : L.id + ' · ') + L.name;
+    $('#gName').textContent = (G.custom ? 'Custom: ' : G.world ? (G.endless ? 'Endless ' + (G.endless.cleared + 1) + ' · ' : 'Room World · ') : L.id + ' · ') + L.name;
+    $('#gLivesP').hidden = !G.endless; $('#gPrac').hidden = true;
     $('#botFlag').hidden = !G.bot || Q.has('clean');
     $('#touch').hidden = !(S.set.touch && S.set.control === 'standard') || !!G.bot;
     $('#stage').classList.toggle('touchon', !$('#touch').hidden);
     buildChips(); $('#chips').hidden = S.set.control !== 'voice';
-    banner(L.name, (G.custom ? 'Custom room' : 'Region ' + (L.region + 1) + ' of 5 · ' + V.REGIONS[L.region].name + ' · ' + L.diff) + ' · ' + V.DIFFS[S.set.diff].label);
+    if (G.world && L.creator) banner(L.name, 'By ' + L.creator + ' · ' + V.REGIONS[L.region].name + ' · ' + L.diff + (G.endless ? ' · Lives ' + G.endless.lives : ''));
+    else banner(L.name, (G.custom ? 'Custom room' : 'Region ' + (L.region + 1) + ' of 5 · ' + V.REGIONS[L.region].name + ' · ' + L.diff) + ' · ' + V.DIFFS[S.set.diff].label);
     music.play(L.region);
     setTimeout(() => { if (screen === 'game') say(S.set.control === 'voice' && !G.voiceIntro ? 'voice' : 'start', { force: true }); G.voiceIntro = true; }, 900);
     startVoice(); setMic(); hud();
@@ -342,7 +345,10 @@
     switch (type) {
       case 'die': {
         sfx(d.cause === 'water' ? 'water' : d.cause === 'lava' || d.cause === 'fire' ? 'sizzle' : 'die'); sfx('die');
-        G.deaths++; S.stats.deaths++; G.deadT = 1.0; save();
+        G.deaths++; S.stats.deaths++; G.deadT = G.practice ? 0.45 : 0.75;
+        if (!G.custom && !G.bot && !G.practice) S.pct[G.level.id] = Math.max(S.pct[G.level.id] || 0, G.tryPct || 0);
+        if (G.endless && !G.practice && !G.bot) { G.endless.lives--; if (G.endless.lives <= 0) { const tk = G.token; G.over = true; setTimeout(() => { if (tk === G.token) endEndless(); }, 1100); } }
+        save();
         if (G.deaths % 5 === 0) say('streak', { force: true }); else if (DEATH_EV[d.cause] && Math.random() < 0.6) say(DEATH_EV[d.cause], { force: true }); else say('death', { force: true });
         if (navigator.vibrate && TOUCH) navigator.vibrate(60);
         break;
@@ -373,36 +379,91 @@
   function winLevel() {
     if (G.over) return; G.over = true; const st = G.st, L = G.level;
     banner('CLEARED!', st.t < 6 ? 'Speedy!' : ''); setTimeout(() => say('win', { force: true }), 300);
-    const stars = G.deaths === 0 ? 3 : G.deaths <= 3 ? 2 : 1, coins = st.coins + (stars === 3 ? 10 : 0);
-    G.result = { stars, coins, time: G.time, deaths: G.deaths };
-    if (!G.custom && !G.bot) { const b = S.best[L.id]; if (!b || stars > b.stars || G.time < b.time) S.best[L.id] = { stars: Math.max(stars, b ? b.stars : 0), time: Math.min(G.time, b ? b.time : 1e9) }; S.stats.clears++; }
-    if (!G.bot) S.coins += coins; if (G.custom && ED.testing) { ED.cleared = true; }
+    const prac = G.practice, stars = prac ? 0 : G.deaths === 0 ? 3 : G.deaths <= 3 ? 2 : 1, coins = prac ? 0 : st.coins + (stars === 3 ? 10 : 0);
+    G.result = { stars, coins, time: G.time, deaths: G.deaths, prac };
+    if (!prac && !G.bot) { if (!G.custom) S.pct[L.id] = 100; if (G.world) S.world.cleared[L.id] = 1; }
+    if (G.endless) G.endless.cleared++;
+    if (!G.custom && !G.bot && !prac) { const b = S.best[L.id]; if (!b || stars > b.stars || G.time < b.time) S.best[L.id] = { stars: Math.max(stars, b ? b.stars : 0), time: Math.min(G.time, b ? b.time : 1e9) }; S.stats.clears++; }
+    if (!G.bot && !prac) S.coins += coins; if (G.custom && ED.testing && !prac) { ED.cleared = true; }
     save();
     const tok = G.token;
-    setTimeout(() => { if (tok !== G.token || screen !== 'game') return; if (!S.vip && !G.custom && !G.watch) showAd(showResult); else showResult(); }, 1500);
+    setTimeout(() => { if (tok !== G.token || screen !== 'game') return; if (!S.vip && !G.custom && !G.watch && !prac && (!G.endless || G.endless.cleared % 3 === 0)) showAd(showResult); else showResult(); }, 1500);
   }
   function showResult() {
-    const r = G.result; $('#rTitle').textContent = G.custom ? 'Custom room cleared!' : 'Room cleared!';
+    const r = G.result; $('#rTitle').textContent = r.prac ? 'Practice clear!' : G.endless ? 'Room ' + G.endless.cleared + ' cleared!' : G.custom ? 'Custom room cleared!' : 'Room cleared!';
+    $('#rExtra').hidden = !(r.prac || G.endless); $('#rExtra').textContent = r.prac ? 'Practice runs give no stars or coins. Turn practice off in the pause menu to earn them.' : G.endless ? 'Endless Run · ' + G.endless.cleared + ' rooms · lives ' + G.endless.lives : '';
+    const lr = G.world && G.level.creator; $('#rLikeRow').hidden = !lr; if (lr) likeBtn();
     $('#rStars').innerHTML = [0, 1, 2].map(i => `<i class="${i < r.stars ? '' : 'off'}" style="animation-delay:${0.15 + i * 0.18}s">★</i>`).join('');
     $('#rLine').textContent = '“' + pick(V.LINES.win)[0] + '”'; $('#rTime').textContent = r.time.toFixed(1); $('#rDeaths').textContent = r.deaths; $('#rCoins').textContent = G.bot ? '-' : '+' + r.coins;
-    const nx = nextLevel(); $('#rNext').hidden = G.custom ? false : !nx; $('#rNext').innerHTML = G.custom ? 'Back to editor' : 'Next<svg class="icon"><use href="#i-right"/></svg>';
+    const nx = nextLevel(); $('#rNext').hidden = (G.custom || G.world) ? false : !nx; $('#rNext').innerHTML = G.custom ? 'Back to editor' : G.endless ? 'Next room<svg class="icon"><use href="#i-right"/></svg>' : G.world ? 'Room World' : 'Next<svg class="icon"><use href="#i-right"/></svg>';
     open('result'); refreshCoins(); [0, 1, 2].forEach(i => i < r.stars && setTimeout(() => tone(880 + i * 220, 0.15, 'triangle', 0.12), 200 + i * 180));
     const tk = G.token; if (G.watch) setTimeout(() => { if (tk === G.token && $('#m-result').classList.contains('on') && G.watch) { close('result'); const n = nextLevel() || V.LEVELS[0]; play(n.id, { bot: true }); G.watch = true; } }, 2600);
   }
   function nextLevel() { const i = V.LEVELS.indexOf(G.level); return i >= 0 ? V.LEVELS[i + 1] : null; }
-  $('#rNext').onclick = () => { sfx('click'); close('result'); if (G.custom) { backToEditor(); return; } const n = nextLevel(); if (n) play(n.id); };
+  $('#rNext').onclick = () => { sfx('click'); close('result'); if (G.runOver) { startEndless(); return; } if (G.endless) { nextEndless(); return; } if (G.world) { G.token++; toTitle(); open('world'); return; } if (G.custom) { backToEditor(); return; } const n = nextLevel(); if (n) play(n.id); };
   function act(a) {
     switch (a) {
       case 'resume': close('pause'); G.paused = false; startVoice(); break;
-      case 'restart': close('pause'); close('result'); G.paused = false; if (G.over) play(G.custom ? G.level : G.level.id, { custom: G.custom }); else respawn(); break;
-      case 'bot': close('pause'); G.paused = false; G.bot = new V.Bot(); $('#botFlag').hidden = Q.has('clean'); $('#touch').hidden = true; respawn(); setMic(); break;
-      case 'quit': close('pause'); close('result'); G.paused = true; G.token++; G.watch = false; speechSynthesis && speechSynthesis.cancel(); if (G.custom) backToEditor(); else toMap(G.level.region); break;
+      case 'restart': close('pause'); close('result'); G.paused = false; if (G.runOver) { startEndless(); break; } if (G.over) play(G.level, { custom: G.custom, world: G.world, keepEndless: !!G.endless }); else respawn(); break;
+      case 'bot': close('pause'); G.paused = false; G.practice = false; $('#gPrac').hidden = true; G.bot = new V.Bot(); $('#botFlag').hidden = Q.has('clean'); $('#touch').hidden = true; respawn(); setMic(); break;
+      case 'quit': close('pause'); close('result'); G.paused = true; G.token++; G.watch = false; speechSynthesis && speechSynthesis.cancel(); if (G.custom) backToEditor(); else if (G.world) { G.endless = null; toTitle(); open('world'); } else toMap(G.level.region); break;
+      case 'practice': if (G.bot) takeOver(); G.practice = !G.practice; G.psnaps = []; G.psT = 0; $('#gPrac').hidden = !G.practice; pracLabel(); if (!G.practice) respawn(); toast(G.practice ? 'Practice mode: you go back to your last safe spot. No stars or coins.' : 'Practice mode off', 2600); break;
     }
   }
-  function pause() { if (screen !== 'game' || G.over || anyModal()) return; G.paused = true; stopVoice(); $('#pauseInfo').textContent = `${G.level.name} · ${G.deaths} deaths · ${G.time.toFixed(1)} s`; open('pause'); }
+  function pracLabel() { $('#pracBtn').innerHTML = '<svg class="icon"><use href="#i-target"/></svg>Practice mode: ' + (G.practice ? 'on' : 'off'); $('#pracBtn').className = 'btn ' + (G.practice ? 'green' : 'gray'); }
+  function restorePractice() { let m = G.psnaps[G.psnaps.length - 1]; if (G.st.t - m.t < 0.6 && G.psnaps.length > 1) { G.psnaps.pop(); m = G.psnaps[G.psnaps.length - 1]; } G.st = structuredClone(m.st); G.st.look = look(); G.psT = 0; VO.dir = 0; G.tryPct = 0; }
+  function showAttempt() { const a = $('#attempt'), b = G.level && S.pct[G.level.id]; a.textContent = (G.practice ? 'Back to your safe spot' : 'Attempt ' + (G.deaths + 1)) + (b && !G.practice ? ' · best ' + b + '%' : ''); a.classList.remove('show'); void a.offsetWidth; a.classList.add('show'); }
+  // ---------- Room World (community rooms) and Endless Run ----------
+  let wSort = 'pop';
+  const kfmt = n => n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : '' + n;
+  const likesOf = L => L.likes + (S.world.likes[L.id] ? 1 : 0);
+  OPEN.world = () => drawWorld();
+  function drawWorld() {
+    const q = $('#wSearch').value.trim().toLowerCase();
+    const list = V.COMMUNITY.filter(L => !q || (L.name + ' ' + L.creator + ' ' + L.tags.join(' ') + ' ' + V.REGIONS[L.region].name + ' ' + L.diff).toLowerCase().includes(q));
+    list.sort(wSort === 'new' ? (a, b) => a.days - b.days : wSort === 'hard' ? (a, b) => a.clear - b.clear : wSort === 'liked' ? (a, b) => likesOf(b) - likesOf(a) : (a, b) => b.plays - a.plays);
+    const g = $('#wGrid'); g.innerHTML = list.length ? '' : '<p class="mut">No rooms match that search.</p>';
+    for (const L of list) {
+      const el = document.createElement('div'); el.className = 'wcard'; el.appendChild(thumb(L));
+      const R2 = V.REGIONS[L.region], liked = !!S.world.likes[L.id], done = !!S.world.cleared[L.id];
+      el.insertAdjacentHTML('beforeend', `<div class="wb"><b>${esc(L.name)} ${done ? '<span class="done" title="You cleared this room">✓</span>' : ''}</b><small>by ${esc(L.creator)} · ${esc(R2.name)} · <span style="color:${dcol(L.diff)}">${esc(L.diff)}</span> · ${L.days ? L.days + 'd ago' : 'today'}</small>
+        <div class="ws"><span title="Plays">▶ ${kfmt(L.plays)}</span><span title="Likes">♥ ${kfmt(likesOf(L))}</span><span title="Players who cleared it">✓ ${L.clear}% clear</span></div>
+        <div class="tg">${L.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="wa"><button class="btn sm green" data-wp="${L.id}">Play</button><button class="btn sm gray lk ${liked ? 'on' : ''}" data-wl="${L.id}">♥ ${liked ? 'Liked' : 'Like'}</button></div></div>`);
+      g.appendChild(el);
+    }
+    $('#wBest').textContent = S.world.endlessBest ? 'Best run: ' + S.world.endlessBest + ' rooms' : 'Clear as many rooms as you can.';
+  }
+  $('#wGrid').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; sfx('click');
+    if (b.dataset.wp) { const L = V.COMMUNITY.find(l => l.id === b.dataset.wp); close('world'); play(L, { world: 'room' }); }
+    if (b.dataset.wl) { const id = b.dataset.wl; S.world.likes[id] = !S.world.likes[id]; if (!S.world.likes[id]) delete S.world.likes[id]; save(); drawWorld(); }
+  };
+  $('#wSearch').oninput = () => drawWorld();
+  $('#wSort').onclick = e => { const b = e.target.closest('button'); if (!b) return; sfx('click'); wSort = b.dataset.s; $$('#wSort button').forEach(x => x.classList.toggle('on', x === b)); drawWorld(); };
+  function likeBtn() { const on = !!S.world.likes[G.level.id]; $('#rLike').textContent = on ? '♥ Liked' : '♥ Like this room'; $('#rLike').className = 'btn sm ' + (on ? 'red' : 'gray'); }
+  $('#rLike').onclick = () => { const id = G.level.id; S.world.likes[id] = !S.world.likes[id]; if (!S.world.likes[id]) delete S.world.likes[id]; save(); likeBtn(); sfx('click'); };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const endlessPool = () => V.COMMUNITY.concat(V.LEVELS.filter(l => l.region < 3));
+  function startEndless() { close('world'); close('result'); G.endless = { lives: 3, cleared: 0, order: shuffle(endlessPool()) }; nextEndless(); }
+  function nextEndless() { const E = G.endless; if (!E.order.length) E.order = shuffle(endlessPool()); play(E.order.shift(), { world: 'endless', keepEndless: true }); }
+  function endEndless() {
+    const E = G.endless; G.runOver = true; const best = Math.max(S.world.endlessBest || 0, E.cleared), rec = E.cleared > (S.world.endlessBest || 0); S.world.endlessBest = best; save();
+    $('#rTitle').textContent = 'Run over!'; $('#rStars').innerHTML = ''; $('#rLine').textContent = '“' + pick(V.LINES.streak)[0] + '”';
+    $('#rTime').textContent = G.time.toFixed(1); $('#rDeaths').textContent = 3; $('#rCoins').textContent = '-';
+    $('#rExtra').hidden = false; $('#rExtra').textContent = `You cleared ${E.cleared} room${E.cleared === 1 ? '' : 's'}. ${rec && E.cleared ? 'New best!' : 'Best: ' + best + '.'}`;
+    $('#rLikeRow').hidden = true; $('#rNext').hidden = false; $('#rNext').innerHTML = 'Try again'; open('result');
+  }
+  $('#wEndless').onclick = () => { sfx('click'); startEndless(); };
+  function pause() { if (screen !== 'game' || G.over || anyModal()) return; G.paused = true; stopVoice(); pracLabel(); $('#pauseInfo').textContent = `${G.level.name} · ${G.deaths} deaths · ${G.time.toFixed(1)} s`; open('pause'); }
   $('#gPause').onclick = pause;
   function hud() {
     $('#gDeaths').textContent = G.deaths; $('#gTime').textContent = G.time.toFixed(1); $('#gCoins').textContent = G.st ? G.st.coins + '/' + G.prep.coinsTotal : 0;
+    const st = G.st;
+    if (st && !st.dead) { const sx = st.spawn[0] * T + 15, dx = st.door.x * T + 15, px = st.p.x + 9; let f = dx === sx ? 0 : (px - sx) / (dx - sx); f = st.won ? 1 : Math.max(0, Math.min(1, f)); G.tryPct = Math.max(G.tryPct || 0, Math.round(f * 100)); }
+    const tp = G.tryPct || 0; $('#progBar').style.width = tp + '%'; $('#progTxt').textContent = tp + '%';
+    const bp = G.level && S.pct[G.level.id]; $('#progBest').style.display = bp ? 'block' : 'none'; if (bp) $('#progBest').style.left = 'calc(' + bp + '% - 1.5px)';
+    if (G.endless) $('#gLives').textContent = '♥'.repeat(Math.max(0, G.endless.lives)) + '♡'.repeat(3 - Math.max(0, G.endless.lives));
     const nk = G.st ? G.st.needKey : 0; $('#gKeyP').hidden = !nk; if (nk) { $('#gKey').textContent = G.st.keys + '/' + nk; $('#gKeyP').classList.toggle('got', G.st.keys >= nk); }
   }
 
@@ -427,14 +488,15 @@
         acc += dt; let n = 0;
         while (acc >= V.DT && n < 5) {
           acc -= V.DT; n++;
-          if (G.st.dead) { G.deadT -= V.DT; if (G.deadT <= 0) respawn(); continue; }
+          if (G.st.dead) { if (G.over) continue; G.deadT -= V.DT; if (G.deadT <= 0) { if (G.practice && G.psnaps.length) restorePractice(); else respawn(); showAttempt(); } continue; }
           if (G.st.won) continue;
           V.step(G.st, input(), G.C); if (!G.st.won) G.time += V.DT;
+          if (G.practice && !G.st.dead && !G.st.won && G.st.p.ground && G.st.p.on < 0) { G.psT += V.DT; if (G.psT > 1) { G.psT = 0; G.psnaps.push({ st: structuredClone(G.st), t: G.st.t }); if (G.psnaps.length > 2) G.psnaps.shift(); } }
         }
         if (n >= 5) acc = 0;
         watchNarr(dt); hud();
       }
-      R.draw(G.st, { dt: G.paused || anyModal() ? 0 : dt, look: look(), gear: S.gear, hint: V.DIFFS[S.set.diff].hint });
+      R.draw(G.st, { dt: G.paused || anyModal() ? 0 : dt, look: look(), gear: S.gear, hint: V.DIFFS[S.set.diff].hint, marks: G.practice ? G.psnaps.map(m => ({ x: m.st.p.x + 9, y: m.st.p.y + 26 })) : null });
     }
     if (screen === 'game' || screen === 'title') drawOrb(now / 1000);
     if (screen === 'editor') edFrame(dt);
@@ -453,7 +515,9 @@
     if (screen !== 'game') return;
     if (e.code === 'Escape' || e.code === 'KeyP') { if ($('#m-pause').classList.contains('on')) act('resume'); else pause(); e.preventDefault(); return; }
     if (e.code === 'KeyR') { restart(); return; }
-    const k = KM[e.code]; if (!k) return; e.preventDefault();
+    const k = KM[e.code];
+    if (G.st && G.st.dead && !G.over && !G.bot && (k === 'jump' || e.code === 'Enter') && G.deadT < 0.5) { G.deadT = 0; e.preventDefault(); return; }
+    if (!k) return; e.preventDefault();
     if (G.bot) takeOver();
     if (k === 'jump' && !e.repeat) IN.jumpQ = true; IN.keys[k] = true;
   });
@@ -914,6 +978,6 @@
   }
 
   // Test hooks
-  window.__vr = { audioTap() { audio(); const d = AC.createMediaStreamDestination(); master.connect(d); const o = AC.createOscillator(), g = AC.createGain(); g.gain.value = 0.0005; o.frequency.value = 40; o.connect(g); g.connect(d); o.start(); return d.stream; }, N, S, G, ED, play, toMap, toTitle, openEditor, encode, decode, open, close, go, say, sayText, command, act, takeOver, save, get screen() { return screen; }, skipAd() { clearInterval(adT); $('#adSkip').disabled = false; $('#adSkip').click(); } };
+  window.__vr = { startEndless, drawWorld, audioTap() { audio(); const d = AC.createMediaStreamDestination(); master.connect(d); const o = AC.createOscillator(), g = AC.createGain(); g.gain.value = 0.0005; o.frequency.value = 40; o.connect(g); g.connect(d); o.start(); return d.stream; }, N, S, G, ED, play, toMap, toTitle, openEditor, encode, decode, open, close, go, say, sayText, command, act, takeOver, save, get screen() { return screen; }, skipAd() { clearInterval(adT); $('#adSkip').disabled = false; $('#adSkip').click(); } };
   boot();
 })(window.VR);

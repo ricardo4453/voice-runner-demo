@@ -111,6 +111,35 @@ window.VR = window.VR || {};
       [8, 13].forEach(x => s(x, 12, 'o')); s(20, 11, 'o'); s(23, 10, 'o'); s(30, 13, 'D');
     }, { door: [[11, 13], [30, 13]] })
   ];
+  // Room World: sample community rooms (demo data, fictional creators). Same format as rooms made in the Room Creator.
+  const M = (L, creator, plays, likes, clear, days, tags) => Object.assign(L, { creator, plays, likes, clear, days, tags });
+  V.COMMUNITY = [
+    M(R('w1', 'Barrel Party', 1, 'Normal', (b, s, p) => {
+      s(2, 13, 'P'); s(9, 13, 'O'); s(12, 13, 'Z'); [5, 15, 20].forEach(x => s(x, 12, 'o')); s(18, 13, 'O'); s(21, 13, 'E'); s(30, 13, 'N'); s(30, 12, 'U'); s(27, 13, 'D');
+    }), 'BarrelBob', 18420, 2210, 41, 2, ['barrels', 'cannon']),
+    M(R('w2', 'Bridge of Lies', 0, 'Easy', (b, s, p) => {
+      s(2, 13, 'P'); b(6, 14, 13, 14, 'k'); b(6, 15, 13, 17, 'W'); s(10, 15, 'f'); p(18, 21, 'u'); s(19, 13, 'a'); [8, 11, 20, 25].forEach(x => s(x, 11, 'o')); s(24, 13, 'h'); s(30, 13, 'D');
+    }), 'MossyMira', 25110, 3105, 63, 9, ['bridge', 'pits']),
+    M(R('w3', 'Slide to Death', 2, 'Hard', (b, s, p) => {
+      s(2, 13, 'P'); b(3, 14, 28, 14, 'i'); p(11, 12); p(19, 20); b(6, 8, 26, 8, '#'); [8, 16, 24].forEach(x => s(x, 9, 'n')); [7, 15, 23].forEach(x => s(x, 12, 'o')); s(26, 13, 'E'); s(30, 13, 'D');
+    }), 'IcyKai', 9870, 1544, 22, 4, ['ice', 'icicles']),
+    M(R('w4', 'Gas Station', 4, 'Hard', (b, s, p) => {
+      s(2, 13, 'P'); s(8, 13, 't'); s(12, 13, 't'); s(16, 13, 't'); s(14, 6, 'b'); b(21, 10, 23, 10, 'N'); s(22, 13, 'q'); [10, 14, 18, 26].forEach(x => s(x, 10, 'o')); s(27, 13, 'Z'); s(30, 13, 'D');
+    }), 'GhostGus', 7320, 980, 18, 1, ['gas', 'gate']),
+    M(R('w5', 'Laser Tag', 3, 'Very hard', (b, s, p) => {
+      s(2, 13, 'P'); b(7, 12, 7, 13, 'N'); s(8, 12, 'z'); b(13, 12, 13, 13, 'N'); b(18, 12, 18, 13, 'N'); s(19, 12, 'z'); b(24, 12, 24, 13, 'N'); s(15, 1, 'n'); s(21, 3, 'b');
+      [7, 13, 18, 24].forEach(x => s(x, 10, 'o')); s(30, 13, 'D');
+    }), 'LavaLeo', 5410, 1120, 11, 6, ['lasers']),
+    M(R('w6', 'Key Hunt', 0, 'Normal', (b, s, p) => {
+      s(2, 13, 'P'); b(14, 9, 18, 9, '#'); s(16, 8, 'y'); s(11, 14, 'B'); s(8, 13, 'A'); s(22, 13, 'A'); s(23, 13, 'A'); s(16, 13, 'E'); s(25, 13, 'h'); [15, 17].forEach(x => s(x, 8, 'o')); s(30, 13, 'D');
+    }), 'PixelPia', 14200, 2790, 48, 12, ['key', 'spring']),
+    M(R('w7', 'Hammer Time', 1, 'Hard', (b, s, p) => {
+      s(2, 13, 'P'); b(7, 6, 9, 6, '#'); s(8, 7, 'H'); b(14, 6, 16, 6, '#'); s(15, 7, 'H'); b(21, 6, 23, 6, '#'); s(22, 7, 'H'); s(27, 11, 'K'); [11, 18, 25].forEach(x => s(x, 12, 'o')); s(30, 13, 'D');
+    }), 'TrapLord99', 11650, 1890, 27, 3, ['hammers']),
+    M(R('w8', 'Push It', 2, 'Very hard', (b, s, p) => {
+      s(2, 13, 'P'); b(4, 8, 9, 12, '#'); s(6, 13, 'p'); b(13, 10, 14, 13, '#'); s(15, 11, '>'); s(15, 12, '>'); s(20, 13, 'w'); s(13, 9, 'o'); s(26, 12, 'o'); s(30, 13, 'D');
+    }, { ents: { '20,13': { range: 4 } } }), 'NoJumpNina', 4380, 760, 9, 0, ['puzzle', 'moving wall'])
+  ];
   V.levelById = id => V.LEVELS.find(l => l.id === id);
 
   // Narrator lines: [text, mood]. Moods change the voice: sweet, excited, mock, evil, laugh.

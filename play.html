@@ -211,6 +211,24 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
 .eprop .seg{width:100%}
 .keyst{font-size:.82rem;padding:10px 12px;border-radius:12px;background:rgba(78,224,138,.12);margin-top:12px;line-height:1.45}
 .keyst.bad{background:rgba(255,90,106,.15);color:#ffc2c9}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px;max-height:min(58vh,560px);overflow:auto;padding-right:4px}
+.wcard{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.wcard canvas{width:100%;aspect-ratio:16/9;display:block}
+.wcard .wb{padding:9px 11px;display:flex;flex-direction:column;gap:4px;flex:1}
+.wcard b{font-size:1rem}.wcard small{color:var(--mut);font-size:.78rem}
+.wcard .ws{display:flex;gap:10px;font-size:.78rem;font-weight:700;color:#d8d0f0;flex-wrap:wrap}
+.wcard .tg{display:flex;gap:4px;flex-wrap:wrap}.wcard .tg span{font-size:.68rem;padding:1px 7px;border-radius:99px;background:rgba(201,155,255,.16);color:#d9c2ff}
+.wcard .wa{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.wcard .lk.on{background:#ff5a6a;color:#fff}
+.wcard .done{color:var(--good)}
+#prog{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:300px;height:10px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);pointer-events:none}
+#prog i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#7dff8a,#ffd23f);width:0}
+#prog b{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#fff;box-shadow:0 0 6px #fff;left:0;display:none}
+#prog span{position:absolute;left:calc(100% + 8px);top:-5px;font-size:.8rem;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#attempt{position:absolute;left:50%;top:80px;transform:translateX(-50%);font-family:'Lilita One',sans-serif;font-size:1.6rem;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap}
+#attempt.show{animation:att 1.1s forwards}
+@keyframes att{0%{opacity:0;transform:translate(-50%,8px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0}}
+.pill.prac{background:#2f8f5a;color:#fff}
 .rlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .ritem{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);flex-wrap:wrap}
 .ritem canvas{width:96px;height:54px;border-radius:8px;flex:none}
@@ -269,7 +287,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
       <button class="tile" id="tCreate"><svg class="icon"><use href="#i-build"/></svg>Room Creator</button>
       <button class="tile" data-open="ward"><svg class="icon"><use href="#i-shirt"/></svg>Wardrobe</button>
       <button class="tile" data-open="store"><svg class="icon"><use href="#i-crown"/></svg>Store</button>
-      <button class="tile" id="tJoin"><svg class="icon"><use href="#i-users"/></svg>Join a room</button>
+      <button class="tile" id="tJoin"><svg class="icon"><use href="#i-users"/></svg>Room World</button>
     </div>
     <p style="--i:4;margin-top:18px"><button class="btn sm gray" id="tWatch"><svg class="icon"><use href="#i-eye"/></svg>Watch the AI play</button></p>
   </div>
@@ -301,9 +319,13 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
       <span class="pill" title="Controls"><i class="micdot" id="micDot"></i><span id="micTxt">Keys</span></span>
       <span class="pill" title="Deaths"><svg class="icon" style="color:#ff8a9a"><use href="#i-skull"/></svg><span id="gDeaths">0</span></span>
       <span class="pill" title="Time"><svg class="icon"><use href="#i-clock"/></svg><span id="gTime">0.0</span></span>
+      <span class="pill prac" id="gPrac" hidden title="Practice mode: deaths send you back to your last safe spot">Practice</span>
+      <span class="pill" id="gLivesP" hidden title="Lives"><span id="gLives" style="color:#ff5a6a;letter-spacing:1px"></span></span>
       <span class="pill" title="Key" id="gKeyP" hidden><svg viewBox="0 0 24 24" class="icon" style="color:#ffd23f"><circle cx="7" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11 12h10M17 12v4M20 12v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg><span id="gKey">0/1</span></span>
       <span class="pill" title="Coins"><i class="coin"></i><span id="gCoins">0</span></span>
     </div>
+    <div id="prog" title="Progress to the door"><i id="progBar"></i><b id="progBest"></b><span id="progTxt">0%</span></div>
+    <div id="attempt"></div>
     <div id="heard"></div>
     <div id="banner"></div>
     <button class="botflag" id="botFlag" hidden>AI DEMO · tap to take over</button>
@@ -341,6 +363,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
   <h2>Paused</h2><p class="mut" id="pauseInfo" style="margin:0"></p>
   <button class="btn green" data-act="resume"><svg class="icon"><use href="#i-play"/></svg>Resume</button>
   <button class="btn blue" data-act="restart"><svg class="icon"><use href="#i-redo"/></svg>Restart</button>
+  <button class="btn gray" data-act="practice" id="pracBtn"><svg class="icon"><use href="#i-target"/></svg>Practice mode: off</button>
   <button class="btn vio" data-act="bot"><svg class="icon"><use href="#i-eye"/></svg>Let the AI play</button>
   <div class="row center"><button class="btn sm gray" data-open="settings"><svg class="icon"><use href="#i-gear"/></svg>Settings</button><button class="btn sm gray" data-act="quit"><svg class="icon"><use href="#i-map"/></svg>Exit</button></div>
 </div></div>
@@ -350,6 +373,8 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
   <div class="stbig" id="rStars"></div>
   <p class="mut" id="rLine" style="font-style:italic;margin:0"></p>
   <div class="stats"><div><b id="rTime">0</b><small>seconds</small></div><div><b id="rDeaths">0</b><small>deaths</small></div><div><b id="rCoins">0</b><small>coins</small></div></div>
+  <p id="rExtra" class="mut" style="margin:4px 0 0" hidden></p>
+  <p id="rLikeRow" hidden style="margin:6px 0 0"><button class="btn sm gray" id="rLike">♥ Like this room</button></p>
   <div class="row center"><button class="btn gray sm" data-act="quit"><svg class="icon"><use href="#i-map"/></svg>Exit</button><button class="btn blue sm" data-act="restart"><svg class="icon"><use href="#i-redo"/></svg>Replay</button><button class="btn green" id="rNext">Next<svg class="icon"><use href="#i-right"/></svg></button></div>
 </div></div>
 
@@ -385,6 +410,17 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
   <div class="chest" id="chest"><div class="box"></div><div class="lid"></div></div>
   <div class="days" id="days"></div>
   <p><button class="btn green" data-close>Nice</button></p>
+</div></div>
+
+<div class="modal" id="m-world"><div class="card wide">
+  <button class="round x" data-close title="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+  <h2 style="margin-bottom:2px">Room World</h2><p class="mut" style="margin:0 0 10px">Rooms made by players with the Room Creator. <small>(Sample rooms, demo data.)</small></p>
+  <div class="row wtop">
+    <input id="wSearch" placeholder="Search rooms, creators or tags" style="flex:1;min-width:180px;background:#0e0a1c;border:1px solid var(--line);color:#fff;border-radius:11px;padding:.6em .8em;user-select:text">
+    <div class="seg" id="wSort"><button class="on" data-s="pop">Popular</button><button data-s="new">New</button><button data-s="hard">Hardest</button><button data-s="liked">Liked</button></div>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="btn sm gold" id="wEndless"><svg class="icon"><use href="#i-play"/></svg>Endless Run: 3 lives</button><span class="mut" id="wBest" style="font-size:.85rem"></span><span class="grow"></span><button class="btn sm blue" data-open="rooms"><svg class="icon"><use href="#i-users"/></svg>Join with a code / My rooms</button></div>
+  <div class="wgrid" id="wGrid"></div>
 </div></div>
 
 <div class="modal" id="m-rooms"><div class="card wide">
