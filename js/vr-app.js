@@ -89,7 +89,21 @@
     sizzle: () => noise(0.9, 0.2, 4000, 'highpass'),
     laugh: () => { const t = AC.currentTime; for (let i = 0; i < 5; i++) { const f = 300 - i * 25; tone(f, 0.11, 'sawtooth', 0.12, f * 0.75, t + i * 0.15); noise(0.08, 0.05, 1200, 'bandpass', t + i * 0.15); } },
     buy: () => [784, 988, 1319].forEach((f, i) => tone(f, 0.12, 'triangle', 0.14, 0, AC.currentTime + i * 0.07)),
-    thunder: () => { noise(1.6, 0.35, 180); tone(50, 1.2, 'sine', 0.2, 30); }
+    thunder: () => { noise(1.6, 0.35, 180); tone(50, 1.2, 'sine', 0.2, 30); },
+    cannon: () => { tone(160, 0.18, 'square', 0.12, 60); noise(0.2, 0.15, 900); },
+    fuse: () => noise(0.5, 0.08, 6000, 'highpass'),
+    boom: () => { noise(1.1, 0.5, 300); tone(70, 0.9, 'sine', 0.45, 25); noise(0.4, 0.25, 2500, 'bandpass'); },
+    break: () => { noise(0.25, 0.3, 1400, 'bandpass'); tone(200, 0.1, 'square', 0.08, 90); },
+    snap: () => { noise(0.12, 0.3, 2200, 'bandpass'); tone(330, 0.12, 'triangle', 0.1, 120); },
+    creak: () => tone(180, 0.25, 'sawtooth', 0.05, 140),
+    drop: () => tone(260, 0.3, 'triangle', 0.1, 80),
+    push: () => noise(0.25, 0.1, 350),
+    gas: () => noise(1.2, 0.12, 700, 'bandpass'),
+    zap: () => { tone(90, 0.35, 'sawtooth', 0.1, 120); noise(0.3, 0.12, 5000, 'highpass'); },
+    squelch: () => tone(180, 0.15, 'sine', 0.15, 90),
+    key: () => [880, 1175, 1568].forEach((f, i) => tone(f, 0.12, 'triangle', 0.13, 0, AC.currentTime + i * 0.07)),
+    checkpoint: () => [523, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.09, 0, AC.currentTime + i * 0.09)),
+    locked: () => { tone(220, 0.1, 'square', 0.12); tone(180, 0.18, 'square', 0.12, 0, AC.currentTime + 0.12); }
   };
   function sfx(n) { if (!AC || !SFX[n]) return; try { SFX[n](); } catch (e) { } }
 
@@ -268,8 +282,9 @@
   function buildMap() {
     const R = V.REGIONS[mapRegion]; setBgRegion(mapRegion);
     $('#mapTitle').textContent = R.name; $('#mapBlurb').textContent = R.blurb;
+    $('#mapRgn').innerHTML = `Region ${mapRegion + 1} of 5 · Difficulty <b>${'★'.repeat(R.lvl)}<i>${'★'.repeat(5 - R.lvl)}</i></b>`;
     $('#diffPill').innerHTML = '<svg class="icon"><use href="#i-skull"/></svg>' + V.DIFFS[S.set.diff].label;
-    $('#mapTabs').innerHTML = V.REGIONS.map((r, i) => { const ls = V.LEVELS.filter(l => l.region === i), st = ls.reduce((a, l) => a + ((S.best[l.id] || {}).stars || 0), 0); return `<button class="tab ${i === mapRegion ? 'on' : ''}" data-r="${i}">${esc(r.name)} <small>★ ${st}/${ls.length * 3}</small></button>`; }).join('');
+    $('#mapTabs').innerHTML = V.REGIONS.map((r, i) => { const ls = V.LEVELS.filter(l => l.region === i), st = ls.reduce((a, l) => a + ((S.best[l.id] || {}).stars || 0), 0); return `<button class="tab ${i === mapRegion ? 'on' : ''}" data-r="${i}"><span class="dst" title="Region difficulty">${'★'.repeat(r.lvl)}<i>${'★'.repeat(5 - r.lvl)}</i></span>${i + 1}. ${esc(r.name)} <small>${st}/${ls.length * 3}</small></button>`; }).join('');
     const g = $('#mapGrid'); g.innerHTML = '';
     for (let k = 1; k <= 20; k++) {
       const id = mapRegion * 20 + k, L = V.levelById(id);
@@ -297,7 +312,7 @@
   function play(id, opt) {
     opt = opt || {};
     const L = typeof id === 'object' ? id : V.levelById(id); if (!L) return;
-    G.token = (G.token || 0) + 1; G.level = L; G.custom = !!opt.custom; G.ret = opt.ret || null; G.prep = V.prepare(L); G.deaths = 0; G.time = 0; G.over = false; G.paused = false; G.idle = 0; G.kills = 0;
+    G.token = (G.token || 0) + 1; G.level = L; G.custom = !!opt.custom; G.ret = opt.ret || null; G.prep = V.prepare(L); G.deaths = 0; G.time = 0; G.over = false; G.paused = false; G.idle = 0; G.kills = 0; G.cp = null;
     R.setLevel(G.prep, L.region); setBgRegion(L.region);
     G.bot = opt.bot ? new V.Bot() : null; if (!opt.bot) G.watch = false;
     respawn(); go('game'); fitStage();
@@ -306,23 +321,23 @@
     $('#touch').hidden = !(S.set.touch && S.set.control === 'standard') || !!G.bot;
     $('#stage').classList.toggle('touchon', !$('#touch').hidden);
     buildChips(); $('#chips').hidden = S.set.control !== 'voice';
-    banner(L.name, (G.custom ? 'Custom room' : V.REGIONS[L.region].name + ' · ' + L.diff) + ' · ' + V.DIFFS[S.set.diff].label);
+    banner(L.name, (G.custom ? 'Custom room' : 'Region ' + (L.region + 1) + ' of 5 · ' + V.REGIONS[L.region].name + ' · ' + L.diff) + ' · ' + V.DIFFS[S.set.diff].label);
     music.play(L.region);
     setTimeout(() => { if (screen === 'game') say(S.set.control === 'voice' && !G.voiceIntro ? 'voice' : 'start', { force: true }); G.voiceIntro = true; }, 900);
     startVoice(); setMic(); hud();
   }
   function ctxC() { return { G: G.prep.G, k: V.DIFFS[S.set.diff].k, gear: S.gear, coy: 0.1, jb: 0.12, inset: S.set.diff === 'easy' ? 4 : 3, aim: S.set.aim, ev: onEv }; }
-  function respawn() { G.st = V.freshState(G.prep, S.gear); G.st.look = look(); G.C = ctxC(); G.seen = new Set(); G.deadT = 0; VO.dir = 0; if (G.bot) G.bot = new V.Bot(); R.setLevel(G.prep, G.level.region); }
+  function respawn() { G.st = V.applyCp(V.freshState(G.prep, S.gear), G.cp); G.st.look = look(); G.C = ctxC(); G.seen = new Set(); G.deadT = 0; VO.dir = 0; if (G.bot) G.bot = new V.Bot(); R.setLevel(G.prep, G.level.region); }
   function restart() { if (G.st && !G.st.won) { respawn(); sfx('click'); } }
   function banner(h, p) { const b = $('#banner'); b.innerHTML = `<h2>${esc(h)}</h2>${p ? `<p>${esc(p)}</p>` : ''}`; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.style.opacity = 1; clearTimeout(b._t); b._t = setTimeout(() => { b.style.transition = 'opacity .5s'; b.style.opacity = 0; }, 1600); }
   function takeOver() { G.bot = null; G.watch = false; $('#botFlag').hidden = true; $('#touch').hidden = !(S.set.touch && S.set.control === 'standard'); $('#stage').classList.toggle('touchon', !$('#touch').hidden); toast('You have control'); setMic(); }
   $('#botFlag').onclick = takeOver;
 
-  const DEATH_EV = { lava: 'lava', fire: 'lava', water: 'water', blade: 'blade', crush: 'crush', monster: 'monster' };
+  const DEATH_EV = { lava: 'lava', fire: 'lava', water: 'water', blade: 'blade', crush: 'crush', hammer: 'crush', monster: 'monster', boom: 'boom', zap: 'zap', gas: 'gas' };
   function onEv(type, d) {
     R.event(type, d, G.st);
-    const snd = { jump: 'jump', spring: 'spring', land: 'land', coin: 'coin', shoot: 'shoot', laser: 'laser', hit: 'hit', kill: 'kill', crack: 'crack', collapse: 'collapse', rumble: 'rumble', thud: 'thud', spike: 'spike', icicle: 'icicle', shatter: 'shatter', fire: 'fire', splashup: 'splashup', wall: 'wall', troll: 'troll', shield: 'shield', door: 'door', win: 'win' }[type];
-    if (snd && (type !== 'fire' || near(d, 300)) && (type !== 'splashup' || near({ x: d.x, y: d.y0 }, 250))) sfx(snd);
+    const snd = { jump: 'jump', spring: 'spring', land: 'land', coin: 'coin', shoot: 'shoot', laser: 'laser', hit: 'hit', kill: 'kill', crack: 'crack', collapse: 'collapse', rumble: 'rumble', thud: 'thud', spike: 'spike', icicle: 'icicle', shatter: 'shatter', fire: 'fire', splashup: 'splashup', wall: 'wall', troll: 'troll', shield: 'shield', door: 'door', win: 'win', cannon: 'cannon', fuse: 'fuse', boom: 'boom', break: 'break', snap: 'snap', creak: 'creak', drop: 'drop', push: 'push', gas: 'gas', zap: 'zap', squelch: 'squelch', key: 'key', checkpoint: 'checkpoint', locked: 'locked' }[type];
+    if (snd && ((type !== 'fire' && type !== 'cannon' && type !== 'gas' && type !== 'zap') || near(d, 320)) && (type !== 'splashup' || near({ x: d.x, y: d.y0 }, 250))) sfx(snd);
     if (!S.set.shake) R.shake = 0;
     switch (type) {
       case 'die': {
@@ -333,21 +348,24 @@
         break;
       }
       case 'door': say('door', { force: true }); break;
+      case 'key': say('key', { force: true }); hud(); break;
+      case 'locked': say('locked', { force: true }); break;
+      case 'checkpoint': G.cp = G.st.cp; say('checkpoint', { gap: 3000 }); break;
       case 'kill': G.kills++; S.stats.kills++; if (Math.random() < 0.4) say('kill', { gap: 5000 }); break;
       case 'shield': say('shield', { force: true }); break;
       case 'win': winLevel(); break;
     }
   }
   const near = (d, r) => G.st && Math.hypot((d.x || 0) - G.st.p.x, (d.y || 0) - G.st.p.y) < r;
-  const TRAPS = { h: 1, F: 1, X: 1, C: 1, n: 1, T: 1, Y: 1, G: 1, J: 1, M: 1, S: 1 };
+  const TRAPS = { h: 1, F: 1, X: 1, C: 1, n: 1, T: 1, Y: 1, G: 1, J: 1, M: 1, S: 1, H: 1, K: 1, U: 1, O: 1, I: 1, z: 1, t: 1, w: 1, q: 1, a: 1, k: 1, p: 1 };
   function watchNarr(dt) {
     const st = G.st; if (!st || st.dead || st.won) return; const P = st.p;
     G.idle += dt; if (G.idle > 9 && !G.bot) { G.idle = 0; say('idle'); }
     G.narrT = (G.narrT || 0) - dt; if (G.narrT > 0) return; G.narrT = 0.3;
     for (const e of st.ents) {
       if (!TRAPS[e.type] || G.seen.has(e.i)) continue;
-      const ex = e.x != null ? e.x : e.px, dx = (ex - P.x) * P.face;
-      if (dx > 40 && dx < 4.5 * T) { G.seen.add(e.i); if (Math.random() < 0.55) say(e.type === 'h' || e.type === 'T' || e.type === 'F' ? 'danger' : 'encourage'); return; }
+      const ex = e.x != null ? e.x : e.px != null ? e.px : e.cx, dx = (ex - P.x) * P.face;
+      if (dx > 40 && dx < 4.5 * T) { G.seen.add(e.i); if (Math.random() < 0.55) say('hTFOkap'.includes(e.type) ? 'danger' : 'encourage'); return; }
     }
     const G2 = G.prep.G, fx = Math.floor((P.x + 9 + P.face * 50) / T), fy = Math.floor((P.y + P.h + 4) / T);
     if (P.ground && fx > 0 && fx < W && !V.SOLID(V.at(G2, fx, fy)) && !G.seen.has('pit' + fx)) { G.seen.add('pit' + fx); if (Math.random() < 0.5) say('encourage'); }
@@ -383,7 +401,10 @@
   }
   function pause() { if (screen !== 'game' || G.over || anyModal()) return; G.paused = true; stopVoice(); $('#pauseInfo').textContent = `${G.level.name} · ${G.deaths} deaths · ${G.time.toFixed(1)} s`; open('pause'); }
   $('#gPause').onclick = pause;
-  function hud() { $('#gDeaths').textContent = G.deaths; $('#gTime').textContent = G.time.toFixed(1); $('#gCoins').textContent = G.st ? G.st.coins : 0; }
+  function hud() {
+    $('#gDeaths').textContent = G.deaths; $('#gTime').textContent = G.time.toFixed(1); $('#gCoins').textContent = G.st ? G.st.coins + '/' + G.prep.coinsTotal : 0;
+    const nk = G.st ? G.st.needKey : 0; $('#gKeyP').hidden = !nk; if (nk) { $('#gKey').textContent = G.st.keys + '/' + nk; $('#gKeyP').classList.toggle('got', G.st.keys >= nk); }
+  }
 
   function input() {
     if (G.bot) return G.bot.next(G.st, G.C);
@@ -751,8 +772,16 @@
     const c = document.createElement('canvas'); c.width = 90; c.height = 90; const g = c.getContext('2d');
     if (ch === '.') { g.strokeStyle = '#ff5a6a'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(25, 25); g.lineTo(65, 65); g.moveTo(65, 25); g.lineTo(25, 65); g.stroke(); return (TOOLICON[ch] = c); }
     const rows = V.base().map(r => r.map(() => '.')); for (let x = 0; x < W; x++) rows[12][x] = '#';
-    let ox = 5, oy = 11; const big = { m: 1, e: 1, l: 1, X: 1 };
-    if (ch === 'G') { rows[8][5] = '#'; rows[9][5] = 'G'; oy = 10; }
+    let ox = 5, oy = 11; const big = { m: 1, e: 1, l: 1, X: 1, H: 1, K: 1, w: 1, q: 1, I: 1 };
+    if (ch === 'G' || ch === 'H') { rows[8][5] = '#'; rows[9][5] = ch; oy = 10; }
+    else if (ch === 'I') { rows[9][5] = '#'; rows[10][5] = 'I'; oy = 10.5; }
+    else if (ch === 'K') { rows[10][5] = 'K'; oy = 10.5; }
+    else if (ch === 'w' || ch === 'q') { rows[11][5] = ch; if (ch === 'q') rows[8][5] = '#'; oy = 10; }
+    else if (ch === 'z') { rows[11][4] = '#'; rows[11][5] = 'z'; rows[11][6] = '.'; }
+    else if (ch === 'u') { rows[12][5] = '.'; rows[12][4] = '#'; rows[12][6] = '#'; oy = 12; }
+    else if (ch === '>') { rows[11][4] = '#'; rows[11][5] = '>'; }
+    else if (ch === 'a' || ch === 'k') { rows[12][4] = '.'; rows[12][5] = '.'; rows[12][6] = '.'; rows[11][ch === 'a' ? 4 : 5] = ch; oy = 11.6; }
+    else if (ch === 'N' || ch === 'i') { rows[12][5] = ch; oy = 12; }
     else if (ch === 'C' || ch === 'n') { rows[9][5] = ch; rows[8][5] = '#'; oy = 10; }
     else if (ch === 'W' || ch === 'L') { rows[12][5] = ch; oy = 12; }
     else if ('#BQF'.includes(ch)) { rows[12][5] = ch; oy = 12; }
@@ -761,12 +790,12 @@
     const lvl = { id: 'icon', name: '', region: ch === 'L' ? 3 : 0, diff: '', rows: rows.map(r => r.join('')), props: {} };
     const prep = V.prepare(lvl), off = document.createElement('canvas'); off.width = SW; off.height = SH;
     const r = new V.Renderer(off); r.ri = lvl.region; r.setLevel(prep, lvl.region); const st = structuredClone(prep.init);
-    for (const e of st.ents) { if (e.type === 'h') e.up = 1; if (e.type === 'T') e.rev = true; if (e.type === 'Y') { e.h = 2 * T; e.y = e.y0 - 2 * T; } if (e.type === 'J') e.mode = 2; if (e.type === 'f') { e.out = true; e.y = e.y0 - 20; } }
+    for (const e of st.ents) { if (e.type === 'h') e.up = 1; if (e.type === 'T') e.rev = true; if (e.type === 'Y') { e.h = 2 * T; e.y = e.y0 - 2 * T; } if (e.type === 'J' || e.type === 't' || e.type === 'z' || e.type === 'I') e.mode = 2; if (e.type === 'f') { e.out = true; e.y = e.y0 - 20; } if (e.type === 'H') e.a = 0.5; if (e.type === 'K') { e.x = e.cx + e.r * 0.7; e.y = e.cy - e.r * 0.7; } if (e.type === 'z') e.len = 1.6 * T; if (e.type === 'q') e.o = 0; }
     r.time = 1; const g2 = off.getContext('2d'); g2.clearRect(0, 0, SW, SH);
     g2.drawImage(r.tiles, 0, 0); r.fluids(g2, st, V.REGIONS[lvl.region], 'back'); r.fluids(g2, st, V.REGIONS[lvl.region], 'front');
     if (ch === 'D') r.door(g2, st); for (const e of st.ents) r.ent(g2, e, st, V.REGIONS[lvl.region]);
     if (ch === 'P') r.player(g2, st.p, st, { look: look(), gear: S.gear });
-    const sz = big[ch] ? 3.4 : ch === 'J' ? 3.4 : 2.4, cx = (ox + (big[ch] ? 1 : 0.5)) * T, cy = (oy + 0.5 - (ch === 'J' ? 1 : 0)) * T;
+    const sz = big[ch] ? 3.4 : (ch === 'J' || ch === 't') ? 3.4 : 2.4, cx = (ox + (big[ch] && !'HKwqI'.includes(ch) ? 1 : 0.5)) * T, cy = (oy + 0.5 - (ch === 'J' || ch === 't' ? 1 : 0)) * T;
     g.drawImage(off, cx - sz * T / 2, cy - sz * T / 2, sz * T, sz * T, 0, 0, 90, 90);
     return (TOOLICON[ch] = c);
   }
@@ -840,8 +869,8 @@
     h += `<div class="keyst ${keyActive() ? '' : 'bad'}">${keyActive() ? 'Creator Key active: you can publish.' : S.creator ? 'Creator Key expired: publishing is locked.' : 'Build and test for free. Publishing needs a Creator Key.'}</div>`;
     P.innerHTML = h;
   }
-  const TIPS = { '#': 'Solid ground and walls.', '^': 'Classic spikes. Turn them with R.', W: 'Deep water. The hero cannot swim.', L: 'Lava. Instantly deadly.', B: 'Spring pad: launches the hero high.', Q: 'Looks exactly like ground. It is not.', F: 'Shakes, then falls once stepped on.', h: 'Invisible until the hero is close. Then it stabs.', n: 'Hangs from the ceiling. Drops when the hero walks under.', C: 'Slams down when the hero is close, then rises again.', G: 'Swinging blade. Place it under a ceiling block.', J: 'Burst of fire on a timer. It warns first.', S: 'Spinning saw.', M: 'Saw that slides left and right.', X: 'Disappears soon after landing, comes back later.', T: 'Invisible until hit from below.', Y: 'A wall that bursts out of the floor in front of the hero.', m: 'Slides left and right.', e: 'Goes up and down.', l: 'Floats on water and drifts.', E: 'Slow slime. One shot.', Z: 'Walker. Three shots.', R: 'Flies in a wave and dives at the hero.', b: 'Flies toward the hero.', g: 'Floats through walls toward the hero. Two shots.', f: 'Jumps out of water or lava.', o: 'Coins buy outfits and gear.', P: 'Where the hero starts. One per room.', D: 'The exit. One per room. Add door moves in Edit mode.', '.': 'Erase tiles.' };
-  const DEFT = { h: 1.6, n: 2.2, C: 2.5, Y: 4 }, DEFD = { F: 0.35, X: 0.45 }, DEFR = { m: 3, e: 6, l: 4 };
+  const TIPS = { H: 'Heavy hammer on a chain. Place it under a ceiling block.', K: 'A blade circling around a hub.', U: 'Cannon that fires fireballs on a timer. Mount it next to a wall.', O: 'Explodes when touched or shot. Shoot it from far away.', I: 'Electric beam from the block above down to the floor. Turns on and off.', A: 'Wooden crate. Two shots break it.', N: 'Solid stone block.', a: 'Drops when stepped on, comes back later.', k: 'Wooden planks that snap soon after you step on them.', p: 'Walk into it to push it. Use it to climb high walls.', i: 'Solid ice. You slide and cannot stop quickly.', j: 'Sticky slime. Slow steps and a weak jump.', t: 'Vent that releases deadly gas three tiles high, on a timer.', z: 'Laser emitter. The beam fires across the room on a timer.', w: 'A three-tile wall that slides back and forth. It can squash you.', q: 'Gate that opens and closes on a timer. Do not stand under it.', y: 'The door stays locked until the hero picks up every key.', c: 'Touch the flag to respawn here after dying.', u: 'A hole with no bottom. Erases ground.', '>': 'Spikes on a wall. Turn them with R.', '#': 'Solid ground and walls.', '^': 'Classic spikes. Turn them with R.', W: 'Deep water. The hero cannot swim.', L: 'Lava. Instantly deadly.', B: 'Spring pad: launches the hero high.', Q: 'Looks exactly like ground. It is not.', F: 'Shakes, then falls once stepped on.', h: 'Invisible until the hero is close. Then it stabs.', n: 'Hangs from the ceiling. Drops when the hero walks under.', C: 'Slams down when the hero is close, then rises again.', G: 'Swinging blade. Place it under a ceiling block.', J: 'Burst of fire on a timer. It warns first.', S: 'Spinning saw.', M: 'Saw that slides left and right.', X: 'Disappears soon after landing, comes back later.', T: 'Invisible until hit from below.', Y: 'A wall that bursts out of the floor in front of the hero.', m: 'Slides left and right.', e: 'Goes up and down.', l: 'Floats on water and drifts.', E: 'Slow slime. One shot.', Z: 'Walker. Three shots.', R: 'Flies in a wave and dives at the hero.', b: 'Flies toward the hero.', g: 'Floats through walls toward the hero. Two shots.', f: 'Jumps out of water or lava.', o: 'Coins buy outfits and gear.', P: 'Where the hero starts. One per room.', D: 'The exit. One per room. Add door moves in Edit mode.', '.': 'Erase tiles.' };
+  const DEFT = { h: 1.6, n: 2.2, C: 2.5, Y: 4 }, DEFD = { F: 0.35, X: 0.45, a: 0.45, k: 0.3 }, DEFR = { m: 3, e: 6, l: 4, w: 3 };
   $('#eprop').addEventListener('click', e => {
     const s = e.target.closest('[data-seg] button'); if (s && ED.sel) { epSet('speed', s.dataset.v); return; }
     const d = e.target.closest('[data-dm]'); if (d) { ED.props.door.splice(+d.dataset.dm, 1); ED.dirty = true; drawProps(); return; }

@@ -96,12 +96,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.feat div,.world{transition:none}}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
+.catc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px 20px}
+.catc h3{margin:0 0 10px;font-size:1.1rem;color:#ffb03d}.catc ul{margin:0;padding-left:1.1em;line-height:1.75;opacity:.92}
+.rst{color:#ffb03d;letter-spacing:2px;margin:-4px 0 6px;font-size:.95rem}.rst i{font-style:normal;opacity:.25}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="8" width="16" height="18" rx="5" fill="#f6ecd8"/><path d="M5 15a10 10 0 0 1 20 0" fill="none" stroke="#e0643c" stroke-width="3"/><rect x="3" y="13" width="5" height="8" rx="2" fill="#e0643c"/><rect x="22" y="13" width="5" height="8" rx="2" fill="#e0643c"/><circle cx="18" cy="15" r="3.4" fill="#160f24"/></svg>Voice Runner</a>
-  <nav class="links" aria-label="Sections"><a href="#trailer">Trailer</a><a href="#tutorial">Tutorial</a><a href="#features">Features</a><a href="#traps">Traps</a><a href="#worlds">Regions</a><a href="#create">Create</a><a href="#leaderboard">Leaderboard</a><a href="#faq">FAQ</a></nav>
+  <nav class="links" aria-label="Sections"><a href="#trailer">Trailer</a><a href="#tutorial">Tutorial</a><a href="#features">Features</a><a href="#catalog">Obstacles</a><a href="#worlds">Regions</a><a href="#create">Create</a><a href="#leaderboard">Leaderboard</a><a href="#faq">FAQ</a></nav>
   <a class="btn pri" href="play.html" style="min-height:42px;padding:8px 18px">Play free</a>
 </div></header>
 
@@ -158,20 +162,35 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="worlds">
     <div class="world reveal"><img src="v2-crushers.jpg" alt="Crushers slamming down in the volcano with a swinging guillotine" loading="lazy"><div><h3>Crushers and guillotines</h3><p>Crushers shake, then slam down. Guillotine blades swing low across the path.</p></div></div>
     <div class="world reveal"><img src="v2-fire.jpg" alt="Fire jets and lava pits with jumping lava blobs" loading="lazy"><div><h3>Fire jets and lava</h3><p>Fire bursts on a timer after a short warning. Lava blobs jump out of the pits.</p></div></div>
-    <div class="world reveal"><img src="v2-final.jpg" alt="The final exam room with a ghost, bats and hidden spikes" loading="lazy"><div><h3>Hidden and fake</h3><p>Hidden spikes, fake floors, invisible blocks and a door that runs away when you get close.</p></div></div>
+    <div class="world reveal"><img src="v3-gate.jpg" alt="Haunted hall with a toxic gas vent, a timed gate and a skeleton" loading="lazy"><div><h3>Gas, gates and lasers</h3><p>Toxic gas vents, timed gates, laser beams and electric barriers that switch on and off.</p></div></div>
+    <div class="world reveal"><img src="v3-cannon.jpg" alt="Desert room with a fireball cannon next to a locked exit" loading="lazy"><div><h3>Hidden and fake</h3><p>Fake floors, hidden spikes, invisible blocks, fireball cannons and a door that runs away.</p></div></div>
+    <div class="world reveal"><img src="v3-wall.jpg" alt="Haunted room with an electric barrier and a sliding wall" loading="lazy"><div><h3>Walls that move</h3><p>Rising walls, sliding walls that can squash you, and push blocks you need to climb.</p></div></div>
     <div class="world reveal"><img src="v2-death.jpg" alt="The narrator laughing after the runner falls into lava" loading="lazy"><div><h3>Every death has a comment</h3><p>Each cause has its own effect: splash, sizzle, flatten, sliced in half or a ghost floating away.</p></div></div>
+  </div>
+</div></section>
+
+<section id="catalog"><div class="wrap">
+  <h2 class="reveal">The complete obstacle catalog</h2>
+  <p class="sub reveal">All 30 obstacles are in the game and in the Room Creator palette, grouped the same way. Checkpoints and keys are included too.</p>
+  <div class="cats">
+    <div class="catc reveal"><h3>A. Movement traps</h3><ul><li>Swinging blade</li><li>Pendulum hammer</li><li>Rotating saw</li><li>Spinning blade</li><li>Moving platform</li></ul></div>
+    <div class="catc reveal"><h3>B. Dangerous terrain</h3><ul><li>Floor spikes</li><li>Wall spikes</li><li>Lava pit</li><li>Water pit</li><li>Bottomless pit</li></ul></div>
+    <div class="catc reveal"><h3>C. Attack and damage</h3><ul><li>Fireball shooter</li><li>Fire jet</li><li>Falling rocks</li><li>Explosive barrels</li><li>Electric barriers</li></ul></div>
+    <div class="catc reveal"><h3>D. Platforms and structures</h3><ul><li>Breakable boxes</li><li>Stone blocks</li><li>Falling platforms</li><li>Sliding platforms</li><li>Breakable bridges</li></ul></div>
+    <div class="catc reveal"><h3>E. Mechanical traps</h3><ul><li>Spring traps</li><li>Push blocks</li><li>Crushing machines</li><li>Slippery ice</li><li>Sticky slime</li></ul></div>
+    <div class="catc reveal"><h3>F. Additional obstacles</h3><ul><li>Toxic gas</li><li>Laser beams</li><li>Moving walls</li><li>Timed gates</li><li>Locked doors with keys</li></ul></div>
   </div>
 </div></section>
 
 <section id="worlds"><div class="wrap">
   <h2 class="reveal">Five regions, 100 rooms</h2>
-  <p class="sub reveal">Each region has its own parallax background, weather, music, monsters and tiles.</p>
+  <p class="sub reveal">Played in order from Region 1 to Region 5, each one harder than the last, with its own scenery, weather, music, monsters and obstacles.</p>
   <div class="worlds" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-    <div class="world reveal"><img src="region-1.jpg" alt="Green Valley river room with logs and jumping fish" loading="lazy"><div><h3>1. Green Valley</h3><p>Rivers with drifting logs, jumping fish, birds, falling leaves and sun rays.</p></div></div>
-    <div class="world reveal"><img src="region-2.jpg" alt="Desert Ruins with three guillotine blades and pyramids" loading="lazy"><div><h3>2. Desert Ruins</h3><p>Pyramids, blowing sand, heat shimmer, vultures and pyramid blades.</p></div></div>
-    <div class="world reveal"><img src="region-3.jpg" alt="Frozen Peaks with icicles under an ice ceiling" loading="lazy"><div><h3>3. Frozen Peaks</h3><p>Aurora, snow, thin ice that vanishes and icicles that drop when you pass.</p></div></div>
-    <div class="world reveal"><img src="region-4.jpg" alt="Volcano Core with lava rising under stone steps" loading="lazy"><div><h3>4. Volcano Core</h3><p>An erupting volcano, embers, fire jets and lava that keeps rising.</p></div></div>
-    <div class="world reveal"><img src="region-5.jpg" alt="Haunted Castle with a ghost and a skeleton under the moon" loading="lazy"><div><h3>5. Haunted Castle</h3><p>Moonlight, fog, lightning, bats, ghosts that fly through walls and a room that moves.</p></div></div>
+    <div class="world reveal"><img src="region-1.jpg" alt="Green Valley river room with a waterfall, logs, a key and a locked door" loading="lazy"><div><h3>1. Green Valley</h3><div class="rst" aria-label="Difficulty 1 of 5">★<i>★★★★</i></div><p>Grass, rivers, drifting logs, birds and falling leaves. Waterfall, crates, a key and a checkpoint.</p></div></div>
+    <div class="world reveal"><img src="region-2.jpg" alt="Desert Ruins room with fire jets, sticky slime, an explosive barrel and Egyptian columns" loading="lazy"><div><h3>2. Desert Ruins</h3><div class="rst" aria-label="Difficulty 2 of 5">★★<i>★★★</i></div><p>Pyramids, sandstorms, swinging traps and pyramid blades. Columns, palms, barrels and fireball cannons.</p></div></div>
+    <div class="world reveal"><img src="region-3.jpg" alt="Frozen Peaks room with a push block, a high wall with wall spikes and an igloo" loading="lazy"><div><h3>3. Frozen Peaks</h3><div class="rst" aria-label="Difficulty 3 of 5">★★★<i>★★</i></div><p>Snow, ice platforms, slippery surfaces and falling icicles. An igloo, push blocks and wall spikes.</p></div></div>
+    <div class="world reveal"><img src="region-4.jpg" alt="Volcano Core room with lava pits, a falling platform, fire jets and lava falls" loading="lazy"><div><h3>4. Volcano Core</h3><div class="rst" aria-label="Difficulty 4 of 5">★★★★<i>★</i></div><p>Lava, fire jets, eruptions and dangerous falling rocks. Lava falls and platforms that drop.</p></div></div>
+    <div class="world reveal"><img src="region-5.jpg" alt="Haunted Castle final room with a swinging blade, a laser beam, a key and banners" loading="lazy"><div><h3>5. Haunted Castle</h3><div class="rst" aria-label="Difficulty 5 of 5">★★★★★<i></i></div><p>Ghosts, bats, fog, lightning and moving rooms. Banners, chains, gas, gates and lasers.</p></div></div>
   </div>
 </div></section>
 

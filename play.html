@@ -64,6 +64,8 @@ input,select{font:inherit}
 .tab{padding:.55em 1em;border-radius:99px;background:rgba(20,14,40,.6);border:1px solid var(--line);font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:.4em;transition:background .2s}
 .tab.on{background:var(--acc);border-color:transparent;box-shadow:0 4px 0 #c2501f}
 .tab small{opacity:.85;font-weight:600}
+.tab .dst{color:#ffb03d;letter-spacing:-1px;font-size:.78rem}.tab .dst i{font-style:normal;opacity:.28}
+.rgn{display:inline-flex;gap:.5em;align-items:center;margin-top:.35em;padding:.3em .8em;border-radius:99px;background:rgba(20,14,40,.55);border:1px solid var(--line);font-weight:700;font-size:.85rem}.rgn b{color:#ffb03d;letter-spacing:1px}.rgn i{font-style:normal;opacity:.3}
 .blurb{color:#e6e0ff;margin:8px 0 0;font-size:.95rem;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .grid{flex:1;overflow:auto;padding:14px 18px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;max-width:1100px;width:100%;margin:0 auto}
 .lvl{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:2px solid var(--line);text-align:left;transition:transform .15s,border-color .2s;aspect-ratio:16/10.5;opacity:0;animation:up .4s forwards;animation-delay:calc(var(--i)*.025s)}
@@ -283,7 +285,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
     <button class="round" data-open="ward" title="Wardrobe"><svg class="icon"><use href="#i-shirt"/></svg></button>
     <button class="round" data-open="settings" title="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
   </div>
-  <div class="maphead"><h1 id="mapTitle" style="font-size:2.3rem;text-shadow:0 4px 0 rgba(0,0,0,.4)"></h1><p class="blurb" id="mapBlurb"></p></div>
+  <div class="maphead"><h1 id="mapTitle" style="font-size:2.3rem;text-shadow:0 4px 0 rgba(0,0,0,.4)"></h1><p class="blurb" id="mapBlurb"></p><div class="rgn" id="mapRgn"></div></div>
   <div class="tabs" id="mapTabs"></div>
   <div class="grid" id="mapGrid"></div>
 </section>
@@ -299,6 +301,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
       <span class="pill" title="Controls"><i class="micdot" id="micDot"></i><span id="micTxt">Keys</span></span>
       <span class="pill" title="Deaths"><svg class="icon" style="color:#ff8a9a"><use href="#i-skull"/></svg><span id="gDeaths">0</span></span>
       <span class="pill" title="Time"><svg class="icon"><use href="#i-clock"/></svg><span id="gTime">0.0</span></span>
+      <span class="pill" title="Key" id="gKeyP" hidden><svg viewBox="0 0 24 24" class="icon" style="color:#ffd23f"><circle cx="7" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11 12h10M17 12v4M20 12v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg><span id="gKey">0/1</span></span>
       <span class="pill" title="Coins"><i class="coin"></i><span id="gCoins">0</span></span>
     </div>
     <div id="heard"></div>
