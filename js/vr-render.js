@@ -51,7 +51,8 @@
   }
 
   // ---------- static tile layer ----------
-  function tileLayer(G, ri) {
+  function tileLayer(G, ri, prep) {
+    if (V.kTileLayer && V.SPR && V.SPR.ready) return V.kTileLayer(G, ri, prep, { mk, rnd, decor });
     const R = V.REGIONS[ri], tc = R.tile, c = mk(SW, SH), g = c.getContext('2d'), r = rnd(99 + ri);
     const S = (x, y) => V.SOLID(V.at(G, x, y));
     decor(g, G, R, r);
@@ -154,7 +155,7 @@
     this.texts = []; this.lightning = 0; this.beams = [];
   };
   const RP = V.Renderer.prototype;
-  RP.setLevel = function (prep, ri) { this.prep = prep; this.tiles = tileLayer(prep.G, ri); if (ri !== this.ri) { this.amb = []; this.ri = ri; } this.parts = []; this.texts = []; this.beams = []; };
+  RP.setLevel = function (prep, ri) { this.prep = prep; this.tiles = tileLayer(prep.G, ri, prep); if (ri !== this.ri) { this.amb = []; this.ri = ri; } this.parts = []; this.texts = []; this.beams = []; };
   RP.resize = function () { const d = Math.min(2, window.devicePixelRatio || 1), r = this.c.getBoundingClientRect(); this.c.width = Math.round(r.width * d) || SW; this.c.height = Math.round(r.height * d) || SH; };
   RP.burst = function (x, y, n, o) {
     for (let i = 0; i < n; i++) { const a = (o.a0 ?? 0) + Math.random() * (o.spread ?? TAU), s = (o.s ?? 150) * (0.4 + Math.random() * 0.8); this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: o.life ?? 0.7, max: o.life ?? 0.7, col: Array.isArray(o.col) ? o.col[i % o.col.length] : o.col, size: o.size ?? 4, g: o.g ?? 600, kind: o.kind || 'sq', rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12 }); }
@@ -231,7 +232,7 @@
     bg.layers.forEach((c, i) => g.drawImage(c, -80 - par * [10, 30, 60][i], 0));
     this.ambient(g, dt, R, 'mid', st);
     this.fluids(g, st, R, 'back');
-    g.drawImage(this.tiles, 0, 0);
+    g.drawImage(this.tiles, 0, 0, SW, SH);
     this.door(g, st);
     if (ctx.marks) for (const m of ctx.marks) { g.save(); g.translate(m.x, m.y - 10); g.rotate(Math.PI / 4); g.fillStyle = 'rgba(125,255,138,.85)'; g.fillRect(-5, -5, 10, 10); g.strokeStyle = '#1d5a33'; g.lineWidth = 1.5; g.strokeRect(-5, -5, 10, 10); g.restore(); }
     for (const e of st.ents) this.ent(g, e, st, R);
@@ -474,7 +475,7 @@
   // Small thumbnail of a level (for the map / editor lists).
   V.thumb = function (level, w, h) {
     const prep = V.prepare(level), c = mk(SW, SH), g = c.getContext('2d'), bg = bgFor(level.region);
-    g.drawImage(bg.sky, 0, 0); bg.layers.forEach(l => g.drawImage(l, -80, 0)); g.drawImage(tileLayer(prep.G, level.region), 0, 0);
+    g.drawImage(bg.sky, 0, 0); bg.layers.forEach(l => g.drawImage(l, -80, 0)); g.drawImage(tileLayer(prep.G, level.region, prep), 0, 0, SW, SH);
     try { const r = new V.Renderer(c), st = structuredClone(prep.init), RG = V.REGIONS[level.region]; r.ri = level.region; r.prep = prep; r.time = 1; r.fluids(g, st, RG, 'back'); r.fluids(g, st, RG, 'front'); r.door(g, st); for (const e of st.ents) r.ent(g, e, st, RG); } catch (e) { }
     const out = mk(w, h); out.getContext('2d').drawImage(c, 0, 0, w, h); return out;
   };

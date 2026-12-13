@@ -258,6 +258,123 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
   .maphead{padding-top:58px}.maphead h1{font-size:1.6rem!important}.blurb{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* closed modals and inactive screens are not painted (keeps the game frame rate up); the fade still plays */
+.modal{visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.modal.on{visibility:visible;transition:opacity .25s,visibility 0s}
+.screen{visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s linear .35s}
+.screen.on{visibility:visible;transition:opacity .35s,transform .35s,visibility 0s}
+/* ===== Kenney UI skin: UI Pack, UI Pack Adventure, Mobile Controls, New Platformer Pack (all CC0, www.kenney.nl) ===== */
+:root{--bg:#1a2235;--panel:#26314a;--panel2:#2f3b57;--ink:#2f3b52;--k:assets/kenney}
+body{background:#1a2235}
+#boot{background:radial-gradient(circle at 50% 40%,#3d5079,#1a2235)}
+#boot .bar{height:16px;border:3px solid #2f3b52;background:#1d2538;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#boot .bar i{background:linear-gradient(#ffe066,#f5b82a);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.45);border-radius:6px}
+.boothero{width:96px;height:96px;image-rendering:auto}
+/* buttons */
+.btn{--bi:url(assets/kenney/ui/btn_yellow.png);--bp:url(assets/kenney/ui/btn_yellow_pressed.png);background:none;border-style:solid;border-width:10px 12px 14px;border-image:var(--bi) 12 14 18 14 fill / 10px 12px 14px;border-radius:0;box-shadow:none;padding:.3em .85em .2em;color:#5a3a12;text-shadow:0 1px 0 rgba(255,255,255,.5);font-family:'Lilita One',Rubik,sans-serif;font-weight:400;letter-spacing:.4px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28));transition:transform .08s,filter .15s}
+.btn::after{display:none}
+.btn:hover{filter:brightness(1.06) drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.btn:active{transform:translateY(3px);border-image-source:var(--bp);box-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.btn.blue{--bi:url(assets/kenney/ui/btn_blue.png);--bp:url(assets/kenney/ui/btn_blue_pressed.png)}
+.btn.green{--bi:url(assets/kenney/ui/btn_green.png);--bp:url(assets/kenney/ui/btn_green_pressed.png)}
+.btn.red{--bi:url(assets/kenney/ui/btn_red.png);--bp:url(assets/kenney/ui/btn_red_pressed.png)}
+.btn.vio{--bi:url(assets/kenney/ui/btn_blue.png);--bp:url(assets/kenney/ui/btn_blue_pressed.png);filter:hue-rotate(38deg) drop-shadow(0 4px 5px rgba(0,0,0,.28))}
+.btn.blue,.btn.green,.btn.red,.btn.vio{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn.gray{--bi:url(assets/kenney/ui/btn_grey.png);--bp:url(assets/kenney/ui/btn_grey_pressed.png);color:#3a4256;text-shadow:0 1px 0 #fff}
+.btn.gold{--bi:url(assets/kenney/ui/btn_yellow.png);--bp:url(assets/kenney/ui/btn_yellow_pressed.png);color:#5a3a12}
+.btn.big{font-size:1.6rem;border-width:12px 16px 17px;border-image-width:12px 16px 17px;padding:.15em 1.3em .05em;border-radius:0}
+.btn.sm{font-size:.95rem;border-width:8px 10px 12px;border-image-width:8px 10px 12px;padding:.18em .6em .1em;border-radius:0;box-shadow:none}
+.btn[disabled]{filter:grayscale(1) brightness(.85) opacity(.7)}
+.btn .icon{stroke-width:2.6}
+.round{--bi:url(assets/kenney/ui/sq_blue.png);--bp:url(assets/kenney/ui/sq_blue_pressed.png);width:50px;height:50px;border-radius:0;background:none;border-style:solid;border-width:9px 9px 12px;border-image:var(--bi) 12 12 16 fill / 9px 9px 12px;backdrop-filter:none;color:#fff;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.round:hover{background:none;filter:brightness(1.08) drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.round:active{transform:translateY(3px);border-image-source:var(--bp)}
+.round .icon{stroke-width:2.8;width:20px;height:20px}
+.round.x{--bi:url(assets/kenney/ui/sq_red.png);--bp:url(assets/kenney/ui/sq_red_pressed.png);width:44px;height:44px;right:6px;top:4px;z-index:2}
+#tDaily{--bi:url(assets/kenney/ui/sq_yellow.png);--bp:url(assets/kenney/ui/sq_yellow_pressed.png);color:#5a3a12}
+/* pills, coins, HUD */
+.pill{background:rgba(47,59,82,.9);border:2px solid #1b2232;box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 3px 0 rgba(0,0,0,.28);backdrop-filter:none;font-family:'Lilita One',Rubik,sans-serif;font-weight:400;letter-spacing:.4px;font-size:1rem}
+.pill.vipb{background:linear-gradient(#ffe066,#f5b82a);border-color:#a87612;color:#5a3a12}
+.pill.prac{background:#3a9d5d;border-color:#1f5f36}
+.coin{background:url(assets/kenney/hud/hud_coin.png) center/150% no-repeat;border-radius:0;box-shadow:none;width:1.45em;height:1.45em}
+.hi{width:1.35em;height:1.35em;object-fit:contain;flex:none;display:block}
+.hud .pill{font-size:1rem}
+#gLives{display:inline-flex;gap:2px}#gLives img{width:22px;height:22px}
+#prog{height:16px;top:62px;border:3px solid #1b2232;background:rgba(47,59,82,.9);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#prog i{background:linear-gradient(#a6ee6e,#5fc43a);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.4)}
+#prog span{font-family:'Lilita One';font-weight:400;font-size:.95rem;top:-6px}
+#bub{border:3px solid #2f3b52;box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 20px rgba(0,0,0,.25)}
+#bub.evil{border-color:#ff5a6a}
+#banner h2{-webkit-text-stroke:2px #2f3b52;paint-order:stroke fill;text-shadow:0 5px 0 #2f3b52,0 0 30px rgba(0,0,0,.4)}
+#attempt{-webkit-text-stroke:1.5px #2f3b52;paint-order:stroke fill}
+/* touch controls: Kenney Mobile Controls */
+.tb{width:86px;height:86px;border:0;border-radius:50%;background:url(assets/kenney/controls/button_circle.png) center/contain no-repeat;backdrop-filter:none;opacity:.88;position:relative;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.tb img{width:42px;height:42px;pointer-events:none}
+.tb[data-k=left] img{transform:scaleX(-1)}
+.tb.on{background-color:transparent;opacity:1}
+.tb.on::after{content:"";position:absolute;inset:-3px;background:url(assets/kenney/controls/button_circle_highlight.png) center/contain no-repeat}
+/* title */
+.tile{border-style:solid;border-width:12px;border-image:url(assets/kenney/ui/panel_brown.png) 16 fill / 12px;border-radius:0;background:none;backdrop-filter:none;color:#5a3a1e;font-family:'Lilita One',Rubik,sans-serif;font-weight:400;font-size:1.02rem;letter-spacing:.3px;padding:4px 2px 2px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.tile:hover{transform:translateY(-4px) rotate(-1.2deg);background:none}
+.tile .icon{color:#d0562a;stroke-width:2.4}
+#title .tag{font-family:'Lilita One';font-weight:400;font-size:clamp(1.05rem,2.3vw,1.35rem);letter-spacing:.4px;-webkit-text-stroke:1px rgba(30,25,45,.6);paint-order:stroke fill}
+.lowtag{color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000}
+/* map */
+.tab{background:rgba(47,59,82,.9);border:2px solid #1b2232;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 3px 0 rgba(0,0,0,.3);font-family:'Lilita One',Rubik,sans-serif;font-weight:400;letter-spacing:.3px}
+.tab.on{background:linear-gradient(#ffe066,#f5b82a);border-color:#a87612;color:#5a3a12;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #8a6010}
+.tab.on .dst{color:#b5481c}.tab.on small{opacity:1}
+.rgn{background:rgba(47,59,82,.9);border:2px solid #1b2232;font-family:'Lilita One';font-weight:400}
+.maphead h1{-webkit-text-stroke:2px #2f3b52;paint-order:stroke fill}
+.lvl{border:3px solid #2f3b52;box-shadow:0 5px 0 rgba(0,0,0,.35);background:#26314a}
+.lvl:hover{border-color:#ffcc33}
+.lvl .num{background:linear-gradient(#ffe066,#f5b82a);color:#5a3a12;border:2px solid #2f3b52;padding:0 7px}
+.lvl .df{background:rgba(47,59,82,.92);border:1.5px solid #1b2232}
+.lvl .cap{font-family:'Lilita One';font-weight:400;letter-spacing:.3px}
+.lvl.lock{background:repeating-linear-gradient(45deg,#26314a 0 10px,#2b3752 10px 20px);border-color:#1b2232}
+.stars{color:#ffcc33;-webkit-text-stroke:1px #8a6010;paint-order:stroke fill}
+/* modal cards: parchment panel with a hanging banner title */
+.modal{background:rgba(14,18,30,.62)}
+.card{--mut:#8a6844;--line:rgba(122,74,32,.22);--good:#2f9e5a;--bad:#d23a4a;--blue:#2f86d6;background:none;border-style:solid;border-width:18px;border-image:url(assets/kenney/ui/panel_brown.png) 20 fill / 18px;border-radius:0;color:#4a2c14;padding:12px 16px 16px;box-shadow:none;filter:drop-shadow(0 22px 36px rgba(0,0,0,.55))}
+.card h2{display:block;width:fit-content;min-width:min(250px,78%);max-width:calc(100% - 80px);margin:-6px auto 12px;padding:0 12px;height:52px;line-height:46px;border-style:solid;border-width:0 36px;border-image:url(assets/kenney/ui/banner_hanging.png) 0 48 fill / 0 36px;color:#fff;text-shadow:0 2px 0 rgba(110,25,15,.6);text-align:center;font-size:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .mut,.card small{color:var(--mut)}
+.card .stats div{background:rgba(255,255,255,.55);border:2px solid #e2c99e}
+.card .stats b{color:#4a2c14}
+.card .stab{background:rgba(122,74,32,.12);color:#6b4320;font-family:'Lilita One';font-weight:400}
+.card .stab.on{background:#e0643c;color:#fff;box-shadow:0 3px 0 #a3401c}
+.card .opt{border-bottom-color:rgba(122,74,32,.2)}
+.card .seg{background:rgba(122,74,32,.14)}.card .seg button{color:#7a5532}.card .seg button.on{background:#e0643c;color:#fff;box-shadow:0 2px 0 #a3401c}
+.card .sw{background:#cdb38c}.card .sw.on{background:#3fb56a}
+.card input:not([type=range]),.card select{background:#fffdf6!important;color:#4a2c14!important;border:2px solid #d2b48a!important}
+.card input::placeholder{color:#a88a66}
+.card .item{background:rgba(255,255,255,.6);border:2px solid #e2c99e}
+.card .item.hl{background:linear-gradient(160deg,#ffe9a8,rgba(255,255,255,.65));border-color:#e6b23a}
+.card .item ul{color:#7a5a3a}
+.card .cc{background:rgba(255,255,255,.6);border-color:#e2c99e}.card .cc.on{border-color:#e0643c;background:#fff0e0}
+.card .cmdlist span{background:rgba(122,74,32,.12)}
+.card .wi{background:rgba(255,255,255,.6)}.card .wi.on{border-color:#e0643c;background:#fff0e0}.card .wi .sw2{border-color:#c9a277}
+.card .wcard{background:rgba(255,255,255,.65);border:2px solid #e2c99e;box-shadow:0 3px 0 rgba(122,74,32,.15)}
+.card .wcard .ws{color:#7a5532}.card .wcard .tg span{background:rgba(224,100,60,.14);color:#a3401c}
+.card .ritem{background:rgba(255,255,255,.6)}
+.card .days div{background:rgba(122,74,32,.12)}.card .days div.got{background:rgba(63,181,106,.3)}
+.card .keyst{background:rgba(63,181,106,.16);color:#2d5a34}.card .keyst.bad{background:rgba(210,58,74,.12);color:#a3263a}
+.card .code{background:#2f3b52;color:#e8ecf5;border-color:#1b2232}
+.card .tagx{background:#f5b82a}
+.adfoot b{color:#c2501f!important}
+#ad .card{padding:0}
+.adbox{color:#fff}.adbox h3{color:#fff}.adbox p{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.25)}
+.card .wcard small span[style]{filter:brightness(.62) saturate(1.5)}
+#w3d{background:radial-gradient(circle at 50% 30%,#8fd0ff,#4a90d9 70%,#3a6fb0);border:3px solid #2f3b52}
+#w3d .hint{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);bottom:10px}
+.stbig{margin:4px 0 2px;line-height:1}
+.stbig i{width:60px;height:56px;margin:0 2px;background:url(assets/kenney/ui/star.png) center/contain no-repeat;color:transparent;vertical-align:bottom;filter:drop-shadow(0 3px 0 rgba(122,74,32,.25))}
+.stbig i:nth-child(2){width:76px;height:72px}
+.stbig i.off{color:transparent;background-image:url(assets/kenney/ui/star_off.png);opacity:.75}
+.chest .lid,.chest .box{border-color:#5a3008}
+/* editor: Kenney navy */
+#editor{background:#1b2336;--panel:#27324a}
+.epal,.eprop,.ebar{background:#27324a}
+.tool{background:rgba(255,255,255,.07)}
+.tool.on{border-color:#ffcc33;background:rgba(255,204,51,.15)}
 </style>
 </head>
 <body>
@@ -291,7 +408,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
     </div>
     <p style="--i:4;margin-top:18px"><button class="btn sm gray" id="tWatch"><svg class="icon"><use href="#i-eye"/></svg>Watch the AI play</button></p>
   </div>
-  <span class="lowtag">Demo v2 · 15 playable levels of 100 · <a href="play-classic.html">classic demo</a></span>
+  <span class="lowtag">Demo v3 · 15 playable levels of 100 · <a href="play-classic.html">classic demo</a></span>
 </section>
 
 <section class="screen" id="map">
@@ -317,11 +434,11 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
       <span class="pill lvname" id="gName"></span>
       <span class="grow"></span>
       <span class="pill" title="Controls"><i class="micdot" id="micDot"></i><span id="micTxt">Keys</span></span>
-      <span class="pill" title="Deaths"><svg class="icon" style="color:#ff8a9a"><use href="#i-skull"/></svg><span id="gDeaths">0</span></span>
+      <span class="pill" title="Deaths"><img class="hi" src="assets/kenney/controls/icon_skull.png" alt=""><span id="gDeaths">0</span></span>
       <span class="pill" title="Time"><svg class="icon"><use href="#i-clock"/></svg><span id="gTime">0.0</span></span>
       <span class="pill prac" id="gPrac" hidden title="Practice mode: deaths send you back to your last safe spot">Practice</span>
       <span class="pill" id="gLivesP" hidden title="Lives"><span id="gLives" style="color:#ff5a6a;letter-spacing:1px"></span></span>
-      <span class="pill" title="Key" id="gKeyP" hidden><svg viewBox="0 0 24 24" class="icon" style="color:#ffd23f"><circle cx="7" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11 12h10M17 12v4M20 12v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg><span id="gKey">0/1</span></span>
+      <span class="pill" title="Key" id="gKeyP" hidden><img class="hi" src="assets/kenney/hud/hud_key_yellow.png" alt=""><span id="gKey">0/1</span></span>
       <span class="pill" title="Coins"><i class="coin"></i><span id="gCoins">0</span></span>
     </div>
     <div id="prog" title="Progress to the door"><i id="progBar"></i><b id="progBest"></b><span id="progTxt">0%</span></div>
@@ -331,8 +448,8 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
     <button class="botflag" id="botFlag" hidden>AI DEMO · tap to take over</button>
     <div id="narr"><canvas id="orb" width="172" height="172"></canvas><div id="bub"></div></div>
     <div class="touch" id="touch" hidden>
-      <div><button class="tb" data-k="left" aria-label="Left"><svg class="icon"><use href="#i-left"/></svg></button><button class="tb" data-k="right" aria-label="Right"><svg class="icon"><use href="#i-right"/></svg></button></div>
-      <div><button class="tb" data-k="shoot" aria-label="Shoot"><svg class="icon"><use href="#i-target"/></svg></button><button class="tb" data-k="jump" aria-label="Jump"><svg class="icon"><use href="#i-up"/></svg></button></div>
+      <div><button class="tb" data-k="left" aria-label="Left"><img src="assets/kenney/controls/icon_arrow.png" alt=""></button><button class="tb" data-k="right" aria-label="Right"><img src="assets/kenney/controls/icon_arrow.png" alt=""></button></div>
+      <div><button class="tb" data-k="shoot" aria-label="Shoot"><img src="assets/kenney/controls/icon_crosshair.png" alt=""></button><button class="tb" data-k="jump" aria-label="Jump"><img src="assets/kenney/controls/icon_jump.png" alt=""></button></div>
     </div>
     <div class="chips" id="chips" hidden></div>
   </div>
@@ -416,7 +533,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
   <button class="round x" data-close title="Close"><svg class="icon"><use href="#i-x"/></svg></button>
   <h2 style="margin-bottom:2px">Room World</h2><p class="mut" style="margin:0 0 10px">Rooms made by players with the Room Creator. <small>(Sample rooms, demo data.)</small></p>
   <div class="row wtop">
-    <input id="wSearch" placeholder="Search rooms, creators or tags" style="flex:1;min-width:180px;background:#0e0a1c;border:1px solid var(--line);color:#fff;border-radius:11px;padding:.6em .8em;user-select:text">
+    <input id="wSearch" placeholder="Search rooms, creators or tags" style="flex:1;min-width:180px;border-radius:11px;padding:.6em .8em;user-select:text">
     <div class="seg" id="wSort"><button class="on" data-s="pop">Popular</button><button data-s="new">New</button><button data-s="hard">Hardest</button><button data-s="liked">Liked</button></div>
   </div>
   <div class="row" style="margin-top:8px"><button class="btn sm gold" id="wEndless"><svg class="icon"><use href="#i-play"/></svg>Endless Run: 3 lives</button><span class="mut" id="wBest" style="font-size:.85rem"></span><span class="grow"></span><button class="btn sm blue" data-open="rooms"><svg class="icon"><use href="#i-users"/></svg>Join with a code / My rooms</button></div>
@@ -426,7 +543,7 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
 <div class="modal" id="m-rooms"><div class="card wide">
   <button class="round x" data-close title="Close"><svg class="icon"><use href="#i-x"/></svg></button>
   <h2 id="roomsTitle">Rooms</h2>
-  <div class="row"><input id="joinCode" placeholder="Paste an invite code (VR3-…)" style="flex:1;min-width:200px;background:#0e0a1c;border:1px solid var(--line);color:#fff;border-radius:11px;padding:.65em .8em;user-select:text"><button class="btn sm blue" id="joinBtn">Join</button></div>
+  <div class="row"><input id="joinCode" placeholder="Paste an invite code (VR3-…)" style="flex:1;min-width:200px;border-radius:11px;padding:.65em .8em;user-select:text"><button class="btn sm blue" id="joinBtn">Join</button></div>
   <div class="keyst" id="keyState"></div>
   <div class="rlist" id="rlist"></div>
 </div></div>
@@ -475,8 +592,10 @@ select.sel{background:#0e0a1c;border:1px solid var(--line);color:#fff;border-rad
 </svg>
 
 <script src="js/vr-data.js"></script>
+<script src="js/vr-atlas.js"></script>
 <script src="js/vr-engine.js"></script>
 <script src="js/vr-render.js"></script>
+<script src="js/vr-kenney.js"></script>
 <script src="js/vr-app.js"></script>
 </body>
 </html>

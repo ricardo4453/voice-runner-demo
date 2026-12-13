@@ -33,7 +33,7 @@
     if (name === 'title' || name === 'map') music.play(bg.ri); if (name === 'editor') music.stop();
     refreshCoins();
   }
-  function open(id) { const m = $('#m-' + id) || $('#' + id); if (!m) return; if (OPEN[id]) OPEN[id](); m.classList.add('on'); sfx('click'); }
+  function open(id) { const m = $('#m-' + id) || $('#' + id); if (!m) return; if (OPEN[id]) OPEN[id](); m.classList.add('on'); sfx('open'); }
   function close(m) { m = typeof m === 'string' ? ($('#m-' + m) || $('#' + m)) : m; if (!m) return; m.classList.remove('on'); if (CLOSE[m.id]) CLOSE[m.id](); }
   const OPEN = {}, CLOSE = {};
   const anyModal = () => $$('.modal.on').length > 0;
@@ -105,7 +105,28 @@
     checkpoint: () => [523, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.09, 0, AC.currentTime + i * 0.09)),
     locked: () => { tone(220, 0.1, 'square', 0.12); tone(180, 0.18, 'square', 0.12, 0, AC.currentTime + 0.12); }
   };
-  function sfx(n) { if (!AC || !SFX[n]) return; try { SFX[n](); } catch (e) { } }
+  SFX.open = SFX.click; SFX.bump = SFX.hit;
+  // Kenney CC0 samples (www.kenney.nl). A sound that fails to load or decode keeps its synth version.
+  const SMP = { click: ['click_002', 0.55], open: ['open_002', 0.5], close: ['close_002', 0.45], jump: ['sfx_jump', 0.4], spring: ['sfx_jump-high', 0.5], coin: ['sfx_coin', 0.45], key: ['sfx_gem', 0.6], door: ['sfx_magic', 0.6],
+    hit: ['impactPunch_medium_000', 0.5], kill: ['sfx_disappear', 0.55], die: ['sfx_hurt', 0.75], shoot: ['laser4', 0.3], laser: ['laser1', 0.35], crack: ['impactMining_000', 0.5], collapse: ['impactMining_003', 0.75],
+    thud: ['impactPlate_heavy_000', 0.85], shatter: ['impactGlass_heavy_000', 0.55], icicle: ['impactGlass_light_000', 0.5], break: ['impactWood_heavy_000', 0.75], snap: ['impactWood_light_002', 0.6], push: ['footstep_concrete_000', 0.45],
+    land: ['footstep_grass_000', 0.28], creak: ['creak1', 0.5], spike: ['impactMetal_light_000', 0.45], wall: ['impactMetal_heavy_000', 0.7], troll: ['question_001', 0.6], locked: ['error_006', 0.6], checkpoint: ['confirmation_002', 0.6],
+    buy: ['handleCoins', 0.75], shield: ['powerUp2', 0.5], cannon: ['impactPunch_heavy_000', 0.7], zap: ['zap1', 0.45], win: ['jingles_NES00', 0.55], bump: ['sfx_bump', 0.5] };
+  const RAW = {}, BUF = {}; let decoded = false;
+  function loadSamples() {
+    if (!window.fetch || location.protocol === 'file:') return;
+    const all = Object.values(SMP).map(([f]) => f).filter((f, i, a) => a.indexOf(f) === i);
+    return Promise.race([Promise.all(all.map(f => fetch('assets/kenney/audio/' + f + '.ogg').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) RAW[f] = b; }).catch(() => { }))), new Promise(r => setTimeout(r, 4000))]);
+  }
+  function decodeSamples() {
+    if (decoded || !AC) return; decoded = true;
+    for (const f in RAW) { try { const p = AC.decodeAudioData(RAW[f].slice(0), b => { BUF[f] = b; }, () => { }); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+  }
+  function sample(n) {
+    const m = SMP[n]; if (!m || !BUF[m[0]]) return false;
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUF[m[0]]; s.playbackRate.value = n === 'win' ? 1 : 0.94 + Math.random() * 0.12; g.gain.value = m[1]; s.connect(g); g.connect(sfxBus); s.start(); return true;
+  }
+  function sfx(n) { if (!AC) return; decodeSamples(); try { if (sample(n)) { if (n === 'die' && SFX.die) noise(0.25, 0.18, 1000); return; } if (SFX[n]) SFX[n](); } catch (e) { } }
 
   // Region music: a small step sequencer (bass, arp and hats) scheduled ahead of time.
   const SONGS = [
@@ -248,9 +269,20 @@
     bg.R.ambient(g, dt, R, 'back', fake);
     B.layers.forEach((c, i) => g.drawImage(c, -80 - Math.sin(bg.t * 0.15) * [10, 30, 60][i], 0));
     bg.R.ambient(g, dt, R, 'mid', fake);
-    g.fillStyle = R.tile.body; g.fillRect(-200, 470, SW + 400, 200); g.fillStyle = R.tile.top; g.fillRect(-200, 470, SW + 400, 10);
+    if (V.SPR && V.SPR.ready) titleGround(g, R); else { g.fillStyle = R.tile.body; g.fillRect(-200, 470, SW + 400, 200); g.fillStyle = R.tile.top; g.fillRect(-200, 470, SW + 400, 10); }
     bg.R.particles(g, dt); bg.R.ambient(g, dt, R, 'front', fake);
     if (bg.R.lightning > 0) { g.fillStyle = `rgba(220,220,255,${bg.R.lightning})`; g.fillRect(0, 0, SW, SH); bg.R.lightning -= dt * 2.5; }
+  }
+  // Title and map backdrop: a strip of Kenney ground with the hero and a slime strolling across.
+  const TGROUND = ['grass', 'sand', 'snow', 'stone', 'purple'], TSLIME = ['slime_spike', 'slime_block', 'slime_normal', 'slime_fire', 'slime_normal'], TFILT = ['', '', '', 'brightness(.72) sepia(.55) hue-rotate(-28deg) saturate(1.9)', ''];
+  function titleGround(g, R) {
+    const set = TGROUND[bg.ri], f = TFILT[bg.ri];
+    for (let x = -210; x < SW + 210; x += T) { V.SPR.tile(g, 'terrain_' + set + '_block_top', x, 470, T + 0.5, T + 0.5, f); for (let y = 470 + T; y < SH + 140; y += T) V.SPR.tile(g, 'terrain_' + set + '_block_center', x, y, T + 0.5, T + 0.5, f); }
+    if (screen !== 'title') return;
+    const span = SW + 260, px = ((bg.t * 46 + 560) % span) - 130, step = Math.floor(bg.t * 7) % 2 ? 'walk_a' : 'walk_b', [col, lf] = V.kLookOf(look().id);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(px, 471, 13, 3, 0, 0, Math.PI * 2); g.fill();
+    V.SPR.fit(g, 'character_' + col + '_' + step, px, 472, 40, false, lf);
+    const sx = px - 120 - Math.sin(bg.t * 2) * 8; V.SPR.fit(g, TSLIME[bg.ri] + (Math.floor(bg.t * 5) % 2 ? '_walk_a' : '_walk_b'), sx, 472, 26, true);
   }
   function setBgRegion(i) { if (bg.ri === i) return; bg.ri = i; bg.R.ri = i; bg.R.amb = []; bg.R.parts = []; if (screen === 'title' || screen === 'map') music.play(i); }
   bg.R.onThunder = () => sfx('thunder');
@@ -463,7 +495,7 @@
     if (st && !st.dead) { const sx = st.spawn[0] * T + 15, dx = st.door.x * T + 15, px = st.p.x + 9; let f = dx === sx ? 0 : (px - sx) / (dx - sx); f = st.won ? 1 : Math.max(0, Math.min(1, f)); G.tryPct = Math.max(G.tryPct || 0, Math.round(f * 100)); }
     const tp = G.tryPct || 0; $('#progBar').style.width = tp + '%'; $('#progTxt').textContent = tp + '%';
     const bp = G.level && S.pct[G.level.id]; $('#progBest').style.display = bp ? 'block' : 'none'; if (bp) $('#progBest').style.left = 'calc(' + bp + '% - 1.5px)';
-    if (G.endless) $('#gLives').textContent = '♥'.repeat(Math.max(0, G.endless.lives)) + '♡'.repeat(3 - Math.max(0, G.endless.lives));
+    if (G.endless) { const lv = Math.max(0, G.endless.lives), el = $('#gLives'); if (el.dataset.lives !== String(lv)) { el.dataset.lives = lv; el.innerHTML = [0, 1, 2].map(i => `<img src="assets/kenney/hud/hud_heart${i < lv ? '' : '_empty'}.png" alt="">`).join(''); el.title = lv + ' of 3 lives'; } }
     const nk = G.st ? G.st.needKey : 0; $('#gKeyP').hidden = !nk; if (nk) { $('#gKey').textContent = G.st.keys + '/' + nk; $('#gKeyP').classList.toggle('got', G.st.keys >= nk); }
   }
 
@@ -670,14 +702,22 @@
   // ---------- wardrobe (Three.js 3D preview, 2D fallback) ----------
   let wtab = 'outfit';
   const W3 = { on: false, ready: false, loading: false };
-  OPEN.ward = () => { drawWard(); W3.on = true; setTimeout(w3init, 30); };
+  // With the Kenney sheets loaded the wardrobe shows the real in-game sprite on a turntable stage; the 3D model is the fallback.
+  OPEN.ward = () => { drawWard(); W3.on = true; if (V.SPR && V.SPR.ready) w2init(); else setTimeout(w3init, 30); };
+  function w2init() {
+    const box = $('#w3d'); w3fallback(); W3.sprite = true; W3.face = W3.face || 1; W3.t = W3.t || 0;
+    let drag = null;
+    box.onpointerdown = e => { drag = e.clientX; box.setPointerCapture(e.pointerId); };
+    box.onpointermove = e => { if (drag == null) return; const dx = e.clientX - drag; if (Math.abs(dx) > 16) { W3.face = dx > 0 ? 1 : -1; drag = e.clientX; } };
+    box.onpointerup = box.onpointercancel = () => { drag = null; };
+  }
   CLOSE['m-ward'] = () => { W3.on = false; };
   function owned(id) { return S.owned.includes(id); }
   function drawWard() {
     $('#wtabs').innerHTML = [['outfit', 'Outfits'], ['weapon', 'Weapon'], ['boots', 'Boots'], ['charm', 'Charm']].map(([k, l]) => `<button class="stab ${k === wtab ? 'on' : ''}" data-w="${k}">${l}</button>`).join('');
     const list = wtab === 'outfit' ? V.OUTFITS : V.GEAR[wtab], cur = wtab === 'outfit' ? look().id : S.gear[wtab];
     $('#wlist').innerHTML = list.map(it => {
-      const have = it.vip ? S.vip : owned(it.id), col = wtab === 'outfit' ? `background:linear-gradient(135deg,${it.body} 50%,${it.acc} 50%)` : `background:${{ blaster: '#5ad1ff', spread: '#ff8a2a', laser: '#ff4fd8', normal: '#2b2b2b', spring: '#ffd23f', feather: '#e8f4ff', none: '#3a3158', magnet: '#e94f37', shield: '#7fd8ff' }[it.id]}`;
+      const have = it.vip ? S.vip : owned(it.id), col = wtab === 'outfit' ? (V.kLookOf && V.SPR && V.SPR.ready ? `background:#dff1ff url(assets/kenney/hud/hud_player_${V.kLookOf(it.id)[0]}.png) center/92% no-repeat;filter:${V.kLookOf(it.id)[1] || 'none'}` : `background:linear-gradient(135deg,${it.body} 50%,${it.acc} 50%)`) : `background:${{ blaster: '#5ad1ff', spread: '#ff8a2a', laser: '#ff4fd8', normal: '#2b2b2b', spring: '#ffd23f', feather: '#e8f4ff', none: '#3a3158', magnet: '#e94f37', shield: '#7fd8ff' }[it.id]}`;
       return `<button class="wi ${it.id === cur ? 'on' : ''}" data-it="${it.id}"><span class="sw2" style="${col}"></span><span><b>${esc(it.name)}${it.vip ? '<span class="tagx">VIP</span>' : ''}</b><small>${it.id === cur ? 'Equipped' : have ? 'Owned' : it.vip ? 'VIP only' : '<span class="coin" style="display:inline-block;vertical-align:-3px;width:1em;height:1em"></span> ' + it.price}${it.desc ? ' · ' + esc(it.desc) : ''}</small></span></button>`;
     }).join('');
     $('#wnote').textContent = wtab === 'weapon' ? 'Guns kill monsters. Traps cannot be shot.' : wtab === 'charm' ? 'One charm at a time.' : wtab === 'boots' ? 'Boots change how you jump and fall.' : 'Outfits are just for style. The narrator still laughs.';
@@ -757,9 +797,19 @@
     Object.assign(W3, { char: ch, legL, legR, armL, head, torso }); W3.sc.add(ch);
   }
   W3.frame = function (dt) {
-    if (W3.fb) { // 2D fallback: draw the in-game sprite large
-      const c = W3.fb, b = $('#w3d').getBoundingClientRect(); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.save(); g.translate(b.width / 2 - 9 * 7, b.height / 2 - 13 * 7); g.scale(7, 7);
-      const fake = { g, time: performance.now() / 1000, burst() { } }; V.Renderer.prototype.player.call(fake, g, { x: 0, y: 0, w: 18, h: 26, face: 1, ground: true, vx: 0, vy: 0, anim: 0, inv: 0, flash: 0, shield: S.gear.charm === 'shield' }, {}, { look: look(), gear: S.gear }); g.restore(); return;
+    if (W3.fb) { // 2D stage: the in-game sprite idles, walks and hops on a strip of Kenney ground
+      W3.t = (W3.t || 0) + dt;
+      const c = W3.fb, b = $('#w3d').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      if (c.width !== Math.round(b.width * d) || c.height !== Math.round(b.height * d)) { c.width = Math.round(b.width * d); c.height = Math.round(b.height * d); }
+      const g = c.getContext('2d'), k = Math.min(b.width / 96, b.height / 84), ph = W3.t % 6, walk = ph >= 2 && ph < 4, hop = ph >= 4 ? Math.max(0, Math.sin((ph - 4) / 2 * Math.PI * 2)) : 0;
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, b.width, b.height); g.translate(b.width / 2, b.height * 0.74); g.scale(k, k);
+      g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.arc(0, -20, 30, 0, Math.PI * 2); g.fill();
+      if (V.SPR && V.SPR.ready) for (let x = -3; x <= 2; x++) { V.SPR.tile(g, 'terrain_grass_block_top', x * T, 0, T + 0.3, T); V.SPR.tile(g, 'terrain_grass_block_center', x * T, T, T + 0.3, T); }
+      const fake = { g, time: W3.t, burst() { } }, P = { x: -9, y: -26 - hop * 16, w: 18, h: 26, face: W3.face || 1, ground: hop === 0, vx: walk ? 80 : 0, vy: ph < 5 ? -50 : 50, anim: W3.t * 11, inv: 0, flash: 0, shield: S.gear.charm === 'shield' };
+      if (hop) { g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(0, 1, 10 - hop * 4, 2.4, 0, 0, Math.PI * 2); g.fill(); }
+      V.Renderer.prototype.player.call(fake, g, P, {}, { look: look(), gear: S.gear });
+      if (S.gear.charm === 'magnet') { g.strokeStyle = '#e94f37'; g.lineWidth = 3; g.beginPath(); g.arc(-22, -32, 5, Math.PI, 0); g.stroke(); }
+      return;
     }
     if (!W3.ready) return; W3.t += dt; W3.rot += W3.vel * dt; W3.vel += (0.6 - W3.vel) * Math.min(1, dt * 1.5);
     const c = W3.char; if (c) { c.rotation.y = W3.rot; c.position.y = Math.sin(W3.t * 2) * 0.05; const sw = Math.sin(W3.t * 3) * 0.15; W3.legL.rotation.x = sw; W3.legR.rotation.x = -sw; W3.armL.rotation.x = -sw; W3.head.rotation.z = Math.sin(W3.t * 1.3) * 0.06; }
@@ -856,7 +906,7 @@
     const r = new V.Renderer(off); r.ri = lvl.region; r.setLevel(prep, lvl.region); const st = structuredClone(prep.init);
     for (const e of st.ents) { if (e.type === 'h') e.up = 1; if (e.type === 'T') e.rev = true; if (e.type === 'Y') { e.h = 2 * T; e.y = e.y0 - 2 * T; } if (e.type === 'J' || e.type === 't' || e.type === 'z' || e.type === 'I') e.mode = 2; if (e.type === 'f') { e.out = true; e.y = e.y0 - 20; } if (e.type === 'H') e.a = 0.5; if (e.type === 'K') { e.x = e.cx + e.r * 0.7; e.y = e.cy - e.r * 0.7; } if (e.type === 'z') e.len = 1.6 * T; if (e.type === 'q') e.o = 0; }
     r.time = 1; const g2 = off.getContext('2d'); g2.clearRect(0, 0, SW, SH);
-    g2.drawImage(r.tiles, 0, 0); r.fluids(g2, st, V.REGIONS[lvl.region], 'back'); r.fluids(g2, st, V.REGIONS[lvl.region], 'front');
+    g2.drawImage(r.tiles, 0, 0, SW, SH); r.fluids(g2, st, V.REGIONS[lvl.region], 'back'); r.fluids(g2, st, V.REGIONS[lvl.region], 'front');
     if (ch === 'D') r.door(g2, st); for (const e of st.ents) r.ent(g2, e, st, V.REGIONS[lvl.region]);
     if (ch === 'P') r.player(g2, st.p, st, { look: look(), gear: S.gear });
     const sz = big[ch] ? 3.4 : (ch === 'J' || ch === 't') ? 3.4 : 2.4, cx = (ox + (big[ch] && !'HKwqI'.includes(ch) ? 1 : 0.5)) * T, cy = (oy + 0.5 - (ch === 'J' || ch === 't' ? 1 : 0)) * T;
@@ -963,7 +1013,7 @@
 
   async function boot() {
     onResize(); const bar = $('#bootBar'), msg = $('#bootMsg');
-    const steps = [['Painting skies…', () => V.REGIONS.forEach((r, i) => V.bgFor(i))], ['Building rooms…', () => V.LEVELS.forEach(L => thumb(L))], ['Hiding traps…', () => V.LEVELS.forEach(L => V.prepare(L))], ['Waking the narrator…', () => document.fonts && document.fonts.ready]];
+    const steps = [['Unpacking art…', () => V.SPR && V.SPR.load()], ['Tuning sounds…', () => loadSamples()], ['Painting skies…', () => V.REGIONS.forEach((r, i) => V.bgFor(i))], ['Building rooms…', () => V.LEVELS.forEach(L => thumb(L))], ['Hiding traps…', () => V.LEVELS.forEach(L => V.prepare(L))], ['Waking the narrator…', () => document.fonts && document.fonts.ready]];
     for (let i = 0; i < steps.length; i++) { msg.textContent = steps[i][0]; await steps[i][1](); bar.style.width = ((i + 1) / steps.length * 100) + '%'; await new Promise(r => setTimeout(r, 120)); }
     msg.textContent = 'Ready. Turn your sound on.'; $('#tap').hidden = false;
     requestAnimationFrame(frame);
